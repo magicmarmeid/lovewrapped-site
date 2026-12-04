@@ -14,7 +14,7 @@ export const UI = {
     heroSub:
       'Convierte su chat de WhatsApp en historias para Instagram, un libro de su historia y una carta escrita para ustedes.',
     cta: 'Crear mi Love Wrapped',
-    price: `${cop(PRICE.cop)} · unos US$${PRICE.usd}`,
+    price: `${cop(PRICE.cop)} · unos US$${PRICE.usd.toFixed(2).replace('.', ',')}`,
     howTitle: 'Así funciona',
     how: [
       ['Exporta tu chat', 'En WhatsApp: abre el chat → toca el nombre → Exportar chat.'],
@@ -23,7 +23,7 @@ export const UI = {
     ],
     getTitle: 'Lo que recibes',
     get: [
-      ['Historias para Instagram', 'Hasta 15 historias con sus números: los “te amo”, su hora, su racha, sus fotos, sus notas de voz, sus risas.'],
+      ['Historias para Instagram', 'Hasta 17 historias con sus números: los “te amo”, quién escribe más, su hora, su racha, sus fotos, sus notas de voz, sus risas.'],
       ['El libro de su historia', 'PDF para ver en pantalla o mandar a imprimir como fotolibro de 20 × 20 cm, con sus fotos si quieren.'],
       ['Una carta para ustedes', 'Escrita a partir de su historia.'],
     ],
@@ -116,7 +116,7 @@ export const UI = {
     heroTitle: 'Your story, wrapped as a gift',
     heroSub: 'Turn your WhatsApp chat into Instagram stories, a book of your story and a letter written for you.',
     cta: 'Create my Love Wrapped',
-    price: `US$${PRICE.usd} · charged as ${cop(PRICE.cop)}`,
+    price: `about US$${PRICE.usd.toFixed(2)} · charged as ${cop(PRICE.cop)}`,
     howTitle: 'How it works',
     how: [
       ['Export your chat', 'In WhatsApp: open the chat → tap the name → Export chat.'],
@@ -125,7 +125,7 @@ export const UI = {
     ],
     getTitle: 'What you get',
     get: [
-      ['Instagram stories', 'Up to 15 stories with your numbers: the “I love you”s, your hour, your streak, your photos, your voice notes, your laughs.'],
+      ['Instagram stories', 'Up to 17 stories with your numbers: the “I love you”s, who texts more, your hour, your streak, your photos, your voice notes, your laughs.'],
       ['The book of your story', 'A 16-page PDF to read on screen or print as an 8 × 8 in photo book.'],
       ['A letter for you', 'Written from your story.'],
     ],

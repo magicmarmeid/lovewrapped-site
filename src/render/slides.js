@@ -1,4 +1,4 @@
-// Las historias verticales (hasta 15) 9:16 (1080 x 1920) para historias de Instagram.
+// Las historias verticales (hasta 17) 9:16 (1080 x 1920) para historias de Instagram.
 // Cada slide es un documento HTML independiente; luego se convierte a PNG.
 // Zona segura: Instagram tapa ~220 px arriba y ~260 px abajo.
 
@@ -101,7 +101,7 @@ function fitQuote(text) {
 /**
  * stats: resultado de computeStats
  * opts: { lang, relationship, fontBase, names (sobrescribir nombres), year }
- * Devuelve [{ id, html }] (hasta 15: las que no tienen datos se omiten)
+ * Devuelve [{ id, html }] (hasta 17: las que no tienen datos se omiten)
  */
 export function renderSlides(stats, opts = {}) {
   const lang = opts.lang || 'es';
@@ -164,6 +164,35 @@ export function renderSlides(stats, opts = {}) {
       <div class="sans" style="font-size:30px;margin-top:56px;letter-spacing:.06em">${esc(t.loveWinner(names[sorted[0]], diff))} ${star(26, PALETTE.gold)}</div>
     `, { ...ctx, seed: 33 }),
   });
+
+  // ¿Quién escribe más? (lo de "En números" del libro)
+  {
+    const per = stats.totals.perPerson;
+    const tot = Math.max(1, stats.totals.messages);
+    const ws = [...people].sort((a, b) => per[b] - per[a]);
+    const pct = Math.round((per[ws[0]] / tot) * 100);
+    const tie = people.length === 2 && pct <= 52;
+    const wc = [PALETTE.indigo, PALETTE.gold, PALETTE.periwinkle, PALETTE.crimson];
+    const wbar = people.map((p, i) => `<div style="width:${(per[p] / tot) * 100}%;background:${wc[i % 4]}"></div>`).join('');
+    const wrow = people.length === 2
+      ? `<div class="names" style="color:var(--ink)"><span style="text-align:left">${n(people[0])}<b style="color:${wc[0]}">${f.num(per[people[0]])}</b></span><span style="text-align:right">${n(people[1])}<b style="color:#9A7A2E">${f.num(per[people[1]])}</b></span></div>`
+      : `<div class="names" style="flex-wrap:wrap;gap:16px 40px;justify-content:center;color:var(--ink)">${people.map((p, i) => `<span>${n(p)}<b style="color:${i === 1 ? '#9A7A2E' : wc[i % 4]}">${f.num(per[p])}</b></span>`).join('')}</div>`;
+    const avg = Math.round(stats.totals.averagePerActiveDay || 0);
+    slides.push({
+      id: 'quien-escribe',
+      html: page('dawn', `
+        <div class="kicker">${esc(t.inNumbers)}</div>
+        <div class="serif it" style="font-size:84px;font-weight:500;margin-top:70px;line-height:1.1;color:var(--ink)">${esc(tie ? t.writesTie : t.writesMore(names[ws[0]]))}</div>
+        <div class="num" style="font-size:300px;margin-top:30px;color:var(--indigo);line-height:1">${pct}<span style="font-size:.4em">%</span></div>
+        <div class="script" style="font-size:92px;color:var(--indigo);margin-top:4px">${esc(t.ofMessages)}</div>
+        <div class="split" style="margin-top:60px"><div class="bar" style="background:rgba(64,64,127,.15)">${wbar}</div>${wrow}</div>
+        <div style="display:flex;justify-content:center;gap:110px;margin-top:90px;color:var(--ink)">
+          <div><div class="num" style="font-size:110px;color:var(--indigo);line-height:1">${f.num(stats.period.activeDays)}</div><div class="sans" style="font-size:28px;letter-spacing:.06em;margin-top:12px">${esc(t.daysTalking)}</div></div>
+          <div><div class="num" style="font-size:110px;color:var(--indigo);line-height:1">${f.num(avg)}</div><div class="sans" style="font-size:28px;letter-spacing:.06em;margin-top:12px;max-width:330px">${esc(t.perDay)}</div></div>
+        </div>
+      `, { ...ctx, seed: 37 }),
+    });
+  }
 
   // 4. Nuestra hora: el reloj de 24 horas, con la hora favorita en dorado.
   const hist = stats.peakHour.histogram || [];
@@ -248,6 +277,49 @@ export function renderSlides(stats, opts = {}) {
         ${times >= 2 ? `<div class="sans" style="font-size:32px;letter-spacing:.06em;margin-top:60px;color:var(--lilac)">${esc(t.recordTimes(f.num(times)))}</div>` : ''}
       `, { ...ctx, seed: 77 }),
     });
+  }
+
+  // Mes a mes (o día a día si el chat dura hasta 3 meses): cuánto hablaron en el tiempo.
+  {
+    const byDay = stats.daily && Object.keys(stats.daily).length > 1;
+    let series = [];
+    if (byDay) {
+      const keys = Object.keys(stats.daily).sort();
+      for (let d = new Date(`${keys[0]}T12:00:00Z`), end = new Date(`${keys[keys.length - 1]}T12:00:00Z`); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+        const k = d.toISOString().slice(0, 10);
+        series.push([k, stats.daily[k] || 0]);
+      }
+    } else series = Object.entries(stats.monthly || {});
+    if (series.length >= 2) {
+      const W = 864;
+      const H = 640;
+      const mx = Math.max(1, ...series.map(([, v]) => v));
+      const best = series.findIndex(([, v]) => v === mx);
+      const bw = W / series.length;
+      const gap = Math.min(10, bw * 0.25);
+      const bars = series.map(([, v], i) => {
+        const h = Math.max(4, (v / mx) * H);
+        return `<rect x="${(i * bw + gap / 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${Math.max(2, bw - gap).toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(10, (bw - gap) / 2).toFixed(1)}" fill="${i === best ? PALETTE.gold : PALETTE.periwinkle}" opacity="${i === best ? 1 : 0.6}"/>`;
+      }).join('');
+      const lab = (k) => (byDay ? f.date(k, { day: 'numeric', month: 'short' }) : f.date(`${k}-01`, stats.yearUnknown ? { month: 'short' } : { month: 'short', year: 'numeric' }));
+      const bestLabel = byDay ? '' : f.date(`${series[best][0]}-01`, stats.yearUnknown ? { month: 'long' } : { month: 'long', year: 'numeric' });
+      slides.push({
+        id: 'mes-a-mes',
+        html: page('cream', `
+          <div class="kicker">${esc(byDay ? t.daysTitle : t.yearsTitle)}</div>
+          ${byDay
+            ? `<div class="serif it" style="font-size:72px;font-weight:500;margin-top:90px;line-height:1.15;color:var(--ink)">${esc(t.daysNote)}</div>
+               <div class="script" style="font-size:80px;color:#9A7A2E;margin-top:24px">${esc(t.daysSummary(f.num(series.length), f.num(stats.totals.messages)))}</div>`
+            : `<div class="sans" style="font-size:30px;letter-spacing:.08em;color:var(--indigo);margin-top:90px">${esc(t.bestMonth)}</div>
+               <div class="serif it" style="font-size:110px;font-weight:500;margin-top:20px;line-height:1.1;color:var(--ink)">${esc(bestLabel)}</div>
+               <div class="script" style="font-size:80px;color:#9A7A2E;margin-top:10px">${esc(t.monthMsgs(f.num(mx)))}</div>`}
+          <div style="margin:120px auto 0;width:${W}px">
+            <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bars}</svg>
+            <div class="sans" style="display:flex;justify-content:space-between;font-size:26px;letter-spacing:.06em;color:var(--indigo);opacity:.75;margin-top:20px"><span>${esc(lab(series[0][0]))}</span><span>${esc(lab(series[series.length - 1][0]))}</span></div>
+          </div>
+        `, { ...ctx, seed: 81 }),
+      });
+    }
   }
 
   // 8. Quién responde más rápido: un cronómetro.
@@ -452,5 +524,6 @@ export function renderSlides(stats, opts = {}) {
     `, { ...ctx, seed: 116 }),
   });
 
-  return slides;
+  // Números en orden según las que sí salieron (algunas se omiten si no hay datos).
+  return slides.map((sl, i) => ({ ...sl, id: `${i + 1}-${sl.id.replace(/^\d+-/, '')}` }));
 }

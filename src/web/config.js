@@ -7,7 +7,7 @@ export const SUPABASE_URL = 'https://yjwvfshadytcfefumbtr.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_UgqX96zUHnlKZ_LRklfeEA_Nbt0Ot3G'; // pública por diseño
 
 // Precio: se cobra en pesos. El valor real lo decide el servidor (create-order).
-export const PRICE = { cop: 11900, usd: 3 };
+export const PRICE = { cop: 9900, usd: 2.5 }; // el cobro real lo decide el servidor (secreto PRICE_COP)
 
 // Historias que se ven gratis antes de pagar.
 export const FREE_SLIDES = 3;

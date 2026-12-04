@@ -50,14 +50,6 @@ export async function confirmOrder(orderId) {
   return call('confirm-order', { orderId });
 }
 
-/**
- * Pide la carta con IA. Se mandan números y como máximo 30 mensajes cortos.
- * Devuelve { letter, jokes, left }.
- */
-export async function writeLetter(payload) {
-  return call('write-letter', payload);
-}
-
 /** Muestra el botón de Bold dentro de `container`. */
 export function mountBoldButton(container, order, { redirectUrl, lang }) {
   container.innerHTML = '';

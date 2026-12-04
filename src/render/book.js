@@ -101,7 +101,7 @@ function dailyChart(daily, color, f) {
 }
 
 /**
- * stats: computeStats(); opts: { lang, relationship, fontBase, names, print, letter, photos }
+ * stats: computeStats(); opts: { lang, relationship, fontBase, names, print, photos }
  * photos: hasta 20 fotos como data URL (se quedan en el celular; nunca se suben).
  * Devuelve un documento HTML completo listo para imprimir a PDF.
  */
@@ -317,14 +317,7 @@ export function renderBook(stats, opts = {}) {
     });
   }
 
-  // 14. Carta (la escribe la IA en la Fase 4)
-  pages.push(`<section class="pg cream">
-    <div class="kicker">${esc(t.letterTitle)}</div>
-    <div class="script" style="font-size:30pt;color:var(--indigo);margin-top:8mm">${esc(t.letterTitle)}</div>
-    <div class="letter" style="margin-top:8mm">${esc(opts.letter || t.letterSample).split(/\n\n+/).map((p) => `<p style="margin-bottom:4mm">${p}</p>`).join('')}</div>
-    ${folio()}</section>`);
-
-  // 15. Feliz Navidad
+  // 14. Feliz Navidad
   pages.push(`<section class="pg night center">${sky(115, 140)}
     <div style="position:relative">
       ${star(40, PALETTE.gold)}
@@ -332,7 +325,7 @@ export function renderBook(stats, opts = {}) {
       <div class="serif it" style="font-size:16pt;margin-top:6mm;color:var(--lilac)">${esc(t.endLine)}</div>
     </div>${folio()}</section>`);
 
-  // 16. Contraportada
+  // 15. Contraportada
   pages.push(`<section class="pg cream center">
     <div class="small" style="opacity:.7">${esc(t.madeWith)}</div>
     <div class="display" style="font-size:22pt;margin-top:3mm;color:var(--indigo)">Love Wrapped <span class="sans" style="font-size:8pt;letter-spacing:.3em">BY MAVA</span></div>

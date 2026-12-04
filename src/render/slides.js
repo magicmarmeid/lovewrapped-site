@@ -510,7 +510,7 @@ export function renderSlides(stats, opts = {}) {
     `, { ...ctx, seed: 66 }),
   });
 
-  // 15. Cierre: Feliz Navidad y la carta que los espera.
+  // 15. Cierre: Feliz Navidad.
   slides.push({
     id: '15-feliz-navidad',
     html: page('velvet', `
@@ -520,7 +520,6 @@ export function renderSlides(stats, opts = {}) {
       <div class="display" style="font-size:${people.length === 2 ? 76 : 56}px;margin-top:50px">${together}</div>
       <div class="rule" style="margin:80px auto"></div>
       <div class="serif it" style="font-size:66px">${esc(t.endLine)}</div>
-      <div class="sans" style="font-size:32px;letter-spacing:.06em;margin-top:90px;color:var(--gold2)">${withEmoji(t.letterTeaser)}</div>
     `, { ...ctx, seed: 116 }),
   });
 

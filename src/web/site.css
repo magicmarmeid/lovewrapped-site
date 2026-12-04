@@ -132,14 +132,6 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 .note{background:rgba(201,165,95,.12);border:1px solid rgba(201,165,95,.45);border-radius:14px;padding:12px 16px;font-size:.92rem;line-height:1.5;margin:4px 0 18px}
 
-.letter-box{background:#fff;border:1px solid #E6DDF0;border-radius:18px;padding:18px 20px;margin:16px 0 20px;text-align:left}
-.letter-box h3{font-family:var(--serif);font-size:1.5rem;color:var(--indigo);margin-bottom:10px}
-.letter-box .letter{font-family:var(--serif);font-style:italic;font-size:1.12rem;line-height:1.6;color:var(--ink)}
-.letter-box .letter p{margin-bottom:12px}
-#downloads .letter-box .btn:not(.gold){color:var(--indigo);border:1.5px solid var(--indigo);background:transparent}
-#downloads .letter-box .link{color:var(--indigo)}
-#downloads .letter-box .muted{color:var(--ink)}
-#downloads .letter-box{color:var(--ink)}
 
 /* Páginas de texto: imprimir, privacidad, términos */
   .guide{max-width:620px;margin:0 auto;padding:36px 22px 64px}

@@ -1,6 +1,5 @@
 // La página: landing → subir chat → ajustes → historias (vista previa) → pago → descargas.
-// El chat se lee aquí, en el navegador. Al servidor solo van correo, código e idioma;
-// y, después de pagar, números del chat y hasta 30 mensajes cortos para escribir la carta.
+// El chat se lee aquí, en el navegador. Al servidor solo van correo, código e idioma.
 
 import { analyzeFile } from '../core/index.js';
 import { renderSlides } from '../render/slides.js';
@@ -9,7 +8,7 @@ import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls
 import { shortNames, formatters, copy } from '../render/copy.js';
 import { UI } from './i18n.js';
 import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js';
-import { createOrder, confirmOrder, checkCode, mountBoldButton, writeLetter } from './pay.js';
+import { createOrder, confirmOrder, checkCode, mountBoldButton } from './pay.js';
 
 const $ = (s) => document.querySelector(s);
 const FONT_BASE = new URL('../../assets/fonts', import.meta.url).href;
@@ -21,9 +20,7 @@ const state = {
   stats: null,
   rel: 'pareja',
   names: {},
-  jokes: null, // lo que escribió la persona (o eligió la IA). Nunca palabras sugeridas por conteo.
-  letter: null, // la carta (texto), cuando ya se escribió
-  letterLeft: null,
+  jokes: null, // lo que escribió la persona. Nunca palabras sugeridas por conteo.
   paid: false,
   orderId: null,
   index: 0,
@@ -72,7 +69,7 @@ for (const b of document.querySelectorAll('.go-pay')) b.onclick = () => openPay(
 // ---------- guardar en el celular (sin el chat: solo las estadísticas) ----------
 function save() {
   if (!state.stats) return;
-  const data = { v: 1, at: Date.now(), lang: state.lang, stats: state.stats, rel: state.rel, names: state.names, jokes: state.jokes, paid: state.paid, orderId: state.orderId, letter: state.letter, letterLeft: state.letterLeft };
+  const data = { v: 1, at: Date.now(), lang: state.lang, stats: state.stats, rel: state.rel, names: state.names, jokes: state.jokes, paid: state.paid, orderId: state.orderId };
   try {
     localStorage.setItem(STORE, JSON.stringify(data));
   } catch {
@@ -83,7 +80,7 @@ function restore() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!d || Date.now() - d.at > STORE_DAYS * 864e5) return false;
-    Object.assign(state, { stats: d.stats, rel: d.rel, names: d.names, jokes: d.jokes, paid: d.paid, orderId: d.orderId, letter: d.letter ?? null, letterLeft: d.letterLeft ?? null });
+    Object.assign(state, { stats: d.stats, rel: d.rel, names: d.names, jokes: d.jokes, paid: d.paid, orderId: d.orderId });
     return true;
   } catch {
     return false;
@@ -349,102 +346,13 @@ async function startPay(code) {
   }
 }
 
-/** Pago confirmado: se desbloquea todo y se pide la carta. */
+/** Pago confirmado: se desbloquea todo. */
 function onPaid(orderId) {
   state.paid = true;
   state.orderId = orderId;
   save();
   go('story');
   showStory(FREE_SLIDES);
-  requestLetter();
-}
-
-// ---------- la carta con IA ----------
-const LOVE_WORD = { es: { pareja: 'te amo', familia: 'te quiero', amistad: 'te quiero', grupo: 'las amo' }, en: { pareja: 'I love you', familia: 'I love you', amistad: 'love you', grupo: 'love you all' } };
-
-/** Lo único que viaja para escribir la carta: números y hasta 30 mensajes cortos. */
-function letterPayload() {
-  const s = state.stats;
-  const f = formatters(state.lang, { yearUnknown: state.stats?.yearUnknown });
-  const nm = shortNames(s.participants, state.names);
-  const top = (o) => { let b = null; for (const p of s.participants) if (b === null || (o[p] || 0) > (o[b] || 0)) b = p; return b && o[b] > 0 ? nm[b] : undefined; };
-  const rt = s.responseTime;
-  const ms = s.morningStarter;
-  const facts = {
-    year: 2026,
-    span: f.years(s.period.spanDays),
-    messages: s.totals.messages,
-    firstDate: f.date(s.firstMessage?.date),
-    firstAuthor: nm[s.firstMessage?.author],
-    firstText: s.firstMessage?.text,
-    loveCount: s.love.total,
-    loveWord: LOVE_WORD[state.lang][state.rel],
-    loveTop: top(s.love.perPerson),
-    peakHour: f.hour(s.peakHour.hour),
-    morningFirst: ms?.top && !ms.tie ? nm[ms.top] : undefined,
-    streakDays: s.longestStreak?.days,
-    recordDate: f.date(s.recordDay?.date),
-    recordCount: s.recordDay?.count,
-    laughs: s.laughs.total,
-    laughsTop: top(s.laughs.perPerson),
-    voiceNotes: s.media.audio.total,
-    voiceTime: s.voiceTime ? f.talk(s.voiceTime.seconds) : undefined,
-    photos: s.media.photo.total,
-    favEmojis: s.participants.slice(0, 4).map((p) => s.emojis.perPerson[p]?.favorite && `${nm[p]} ${s.emojis.perPerson[p].favorite.emoji}`).filter(Boolean).join(', '),
-    fastest: rt?.fastest ? nm[rt.fastest] : undefined,
-    fastestTime: rt?.fastest ? f.duration(rt.perPerson[rt.fastest].medianMinutes) : undefined,
-  };
-  for (const k of Object.keys(facts)) if (facts[k] == null || facts[k] === '') delete facts[k];
-  const snippets = (s.insideJokes?.repeatedMessages || []).slice(0, 30).map((m) => ({ text: String(m.text).slice(0, 120), count: m.count }));
-  return { orderId: state.orderId, lang: state.lang, rel: state.rel, people: s.participants.map((p) => nm[p]), facts, snippets };
-}
-
-let letterBusy = false;
-async function requestLetter({ again = false } = {}) {
-  if (!state.paid || !state.orderId || letterBusy) return;
-  if (state.letter && !again) return showLetter();
-  letterBusy = true;
-  showLetter({ writing: true });
-  try {
-    const r = await writeLetter(letterPayload());
-    state.letter = r.letter;
-    state.letterLeft = r.left;
-    // Si la persona no editó la broma, se usa la que eligió la IA.
-    if (!state.jokes?.length && r.jokes?.length) state.jokes = r.jokes;
-    save();
-    showLetter();
-  } catch (e) {
-    if (e.code === 'not_allowed') state.letterLeft = 0;
-    showLetter({ error: true });
-  } finally {
-    letterBusy = false;
-  }
-}
-
-function showLetter({ writing = false, error = false } = {}) {
-  const box = $('#letterBox');
-  if (!box) return;
-  box.hidden = !state.paid;
-  if (writing) {
-    box.innerHTML = `<h3>${t().letterTitle}</h3><p class="status"><span class="spinner"></span>${t().letterWriting}</p>`;
-    return;
-  }
-  const text = state.letter;
-  const paras = text ? text.split(/\n\s*\n/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('') : '';
-  const left = state.letterLeft;
-  box.innerHTML = `<h3>${t().letterTitle}</h3>
-    ${text ? `<div class="letter">${paras}</div><p class="muted small">${t().letterInBook}</p>` : ''}
-    ${error ? `<p class="status error">${t().letterError}</p>` : ''}
-    <div class="dl">
-      ${text ? `<button class="btn" type="button" id="letterCopy">${t().letterCopy}</button>` : ''}
-      ${!text && error && left !== 0 ? `<button class="btn" type="button" id="letterRetry">${t().letterRetry}</button>` : ''}
-      ${text && left > 0 ? `<button class="link" type="button" id="letterAgain">${t().letterAnother(left)}</button>` : ''}
-    </div>`;
-  $('#letterCopy')?.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(text); $('#letterCopy').textContent = t().letterCopied; } catch { /* sin permiso */ }
-  });
-  $('#letterRetry')?.addEventListener('click', () => requestLetter({ again: true }));
-  $('#letterAgain')?.addEventListener('click', () => requestLetter({ again: true }));
 }
 
 /**
@@ -586,13 +494,6 @@ $('#photoInput').onchange = async (e) => {
   await showPhotos(notes.join(' '));
 };
 
-/** Si la carta con IA no está, el libro lleva una carta sencilla con sus números. */
-function fallbackLetter() {
-  const s = state.stats;
-  const f = formatters(state.lang, { yearUnknown: state.stats?.yearUnknown });
-  const nm = shortNames(s.participants, state.names);
-  return copy(state.lang).letterFallback(s.participants.map((p) => nm[p]), f.years(s.period.spanDays), f.num(s.totals.messages), f.date(s.firstMessage?.date));
-}
 
 // ---------- guardar: historias + libro, y libro para imprenta ----------
 // Se prepara todo primero (puede tardar) y luego se guarda con un toque nuevo:
@@ -623,7 +524,7 @@ async function buildStories(onStep) {
 async function buildBook(print, onStep) {
   const [{ bookToJpegs }, { jpegsToPdf }] = await Promise.all([import('./raster.js'), import('./pdf.js')]);
   const photos = await toDataUrls(await loadPhotos()).catch(() => []);
-  const html = renderBook(statsForRender(), { lang: state.lang, relationship: state.rel, fontBase: FONT_BASE, names: state.names, print, letter: state.letter || fallbackLetter(), photos });
+  const html = renderBook(statsForRender(), { lang: state.lang, relationship: state.rel, fontBase: FONT_BASE, names: state.names, print, photos });
   const pageMm = TRIM_MM + (print ? BLEED_MM * 2 : 0);
   const jpegs = await bookToJpegs(html, {
     pageMm,
@@ -716,7 +617,7 @@ $('#again').onclick = () => {
   photosShown = false;
   ready = null;
   $('#dlReady').hidden = true;
-  Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, names: {}, letter: null, letterLeft: null });
+  Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, names: {} });
   go('upload');
 };
 
@@ -760,7 +661,6 @@ if (params.has('bold-order-id')) {
   if (state.paid) {
     go('story');
     showStory(0);
-    requestLetter();
   } else {
     checkPending();
   }

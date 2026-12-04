@@ -542,7 +542,7 @@ export function renderSlides(stats, opts = {}) {
           <div class="script" style="font-size:92px;line-height:1.05;color:var(--indigo);margin-top:26px">${esc(t.stoneTitle).replace(', ', ',<br>')}</div>
         </div>
         <div style="position:absolute;left:${P.x}px;top:${P.y}px;width:${P.s}px;height:${P.s}px;border-radius:36px;overflow:hidden;background:#F3EEE8;box-shadow:0 30px 70px rgba(42,37,80,.16)">
-          <img src="${esc(st.photo)}" alt="" data-photo data-x="${P.x}" data-y="${P.y}" data-s="${P.s}" data-r="36" data-z="1.45" style="display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.45)">
+          <img src="${esc(st.photo)}" alt="" data-photo data-x="${P.x}" data-y="${P.y}" data-s="${P.s}" data-r="36" data-z="${st.kind === 'cadena' ? 1.25 : 1.45}" style="display:block;width:100%;height:100%;object-fit:cover;transform:scale(${st.kind === 'cadena' ? 1.25 : 1.45})">
         </div>
         <div class="sans" style="position:absolute;left:0;right:0;top:${P.y + P.s + 14}px;font-size:19px;letter-spacing:.1em;color:var(--indigo);opacity:.55">${esc(t.stoneIllustrative)}</div>
         <div style="position:absolute;left:96px;right:96px;top:${P.y + P.s + 66}px">

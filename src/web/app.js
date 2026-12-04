@@ -3,7 +3,7 @@
 
 import { analyzeFile } from '../core/index.js';
 import { renderSlides } from '../render/slides.js';
-import { pickStone } from '../render/stones.js';
+import { pickStone, jewelFor } from '../render/stones.js';
 import { renderBook, TRIM_MM, BLEED_MM } from '../render/book.js';
 import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls } from './photos.js';
 import { shortNames, formatters, copy } from '../render/copy.js';
@@ -209,9 +209,9 @@ function slides({ animate }) {
 function stoneNow() {
   const st = pickStone({ rel: state.rel, dates: state.dates || {}, firstDate: state.stats?.firstMessage?.date });
   if (!st) return null;
-  // Foto real de MAVA (anillo, opción 1 de cada mes).
-  const mm = String(st.month).padStart(2, '0');
-  return { ...st, photo: new URL(`../../assets/joyas/anillos/${mm}-1.jpg`, import.meta.url).href };
+  // Foto real de MAVA: cadena o anillo según la relación.
+  const j = jewelFor(state.rel, st.month);
+  return { ...st, kind: j.kind, photo: new URL(`../../${j.path}`, import.meta.url).href };
 }
 
 // ---------- reproductor ----------

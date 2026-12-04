@@ -38,6 +38,18 @@ export function pickStone({ rel, dates = {}, firstDate } = {}) {
   return month ? { month, stone: STONES[month - 1], reason } : null;
 }
 
+/**
+ * Qué joya mostrar (fotos de MAVA en assets/joyas/):
+ * pareja y familia → cadena (de él para ella, hermanas, mamá: un anillo se puede malinterpretar);
+ * amistad y grupo → anillo. Devuelve { kind: 'cadena'|'anillo', path } relativo a la raíz del sitio.
+ */
+export function jewelFor(rel, month) {
+  const mm = String(month).padStart(2, '0');
+  return rel === 'pareja' || rel === 'familia'
+    ? { kind: 'cadena', path: `assets/joyas/cadenas/${mm}-amarillo.jpg` }
+    : { kind: 'anillo', path: `assets/joyas/anillos/${mm}-1.jpg` };
+}
+
 /** Dibujo de la piedra (talla brillante vista desde arriba). size: '420px' o '60mm'. */
 export function gemSvg(stone, size, id = 'g') {
   const [light, mid, dark] = stone.color;

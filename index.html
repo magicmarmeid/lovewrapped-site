@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Love Wrapped by MAVA</title>
+<meta name="description" content="Convierte su chat de WhatsApp en historias, un libro y una carta. Tu chat nunca sale de tu celular.">
+<meta name="theme-color" content="#1C1C45">
+<link rel="stylesheet" href="src/web/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./"><span class="lw">Love Wrapped</span><span class="by">by MAVA</span></a>
+  <button class="lang" id="lang" type="button">English</button>
+</header>
+
+<main>
+  <!-- Landing -->
+  <section id="landing" class="view on">
+    <div class="hero night">
+      <div class="kicker" data-t="heroKicker"></div>
+      <svg class="hero-star" viewBox="-1 -1 2 2" aria-hidden="true"><path fill="#C9A55F" d="M0,-1 C0.08,-0.2 0.2,-0.08 1,0 C0.2,0.08 0.08,0.2 0,1 C-0.08,0.2 -0.2,0.08 -1,0 C-0.2,-0.08 -0.08,-0.2 0,-1Z"/></svg>
+      <h1 class="title-caps" data-t="heroTitle"></h1>
+      <p class="sub" data-t="heroSub"></p>
+      <div class="privacy-badge"><span aria-hidden="true">🔒</span> <b data-t="privacy"></b></div>
+      <button class="btn gold go-upload" type="button" data-t="cta"></button>
+      <div class="price" data-t="price"></div>
+    </div>
+
+    <div class="band cream">
+      <h2 data-t="howTitle"></h2>
+      <ol class="steps" id="how"></ol>
+    </div>
+
+    <div class="band velvet">
+      <h2 data-t="getTitle"></h2>
+      <ul class="gets" id="get"></ul>
+    </div>
+
+    <div class="band cream">
+      <div class="privacy-card">
+        <div class="lock" aria-hidden="true">🔒</div>
+        <h2 data-t="privacy"></h2>
+        <p data-t="privacyLong"></p>
+      </div>
+      <details class="export">
+        <summary data-t="exportTitle"></summary>
+        <p data-t="exportIphone"></p>
+        <p data-t="exportAndroid"></p>
+        <p class="muted" data-t="exportVoice"></p>
+      </details>
+      <button class="btn go-upload" type="button" data-t="cta"></button>
+    </div>
+  </section>
+
+  <!-- Subir chat -->
+  <section id="upload" class="view">
+    <div class="panel">
+      <h2 data-t="uploadTitle"></h2>
+      <p class="muted" data-t="uploadHint"></p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".zip,.txt,application/zip,text/plain">
+        <span class="btn gold" data-t="uploadButton"></span>
+      </label>
+      <div class="privacy-badge small"><span aria-hidden="true">🔒</span> <b data-t="privacy"></b></div>
+      <div class="status" id="uploadStatus" role="status"></div>
+      <details class="export">
+        <summary data-t="exportTitle"></summary>
+        <p data-t="exportIphone"></p>
+        <p data-t="exportAndroid"></p>
+        <p class="muted" data-t="exportVoice"></p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Ajustes -->
+  <section id="setup" class="view">
+    <div class="panel">
+      <h2 data-t="setupTitle"></h2>
+      <fieldset>
+        <legend data-t="relQuestion"></legend>
+        <div class="chips" id="rel"></div>
+      </fieldset>
+      <fieldset>
+        <legend data-t="namesQuestion"></legend>
+        <div id="names" class="names"></div>
+      </fieldset>
+      <fieldset id="jokesBox">
+        <legend data-t="jokesQuestion"></legend>
+        <p class="muted" data-t="jokesHint"></p>
+        <div id="jokes"></div>
+      </fieldset>
+      <p class="note" id="voiceTip" data-t="voiceTip" hidden></p>
+      <button class="btn gold" id="toStory" type="button" data-t="seePreview"></button>
+    </div>
+  </section>
+
+  <!-- Historias -->
+  <section id="story" class="view">
+    <div class="player" id="player">
+      <div class="bars" id="bars"></div>
+      <div class="frame" id="frame"></div>
+      <button class="tap prev" id="prev" type="button" aria-label="Anterior"></button>
+      <button class="tap next" id="next" type="button" aria-label="Siguiente"></button>
+      <div class="locked" id="locked" hidden>
+        <div class="lock" aria-hidden="true">🔒</div>
+        <h3 data-t="lockedTitle"></h3>
+        <p id="lockedText"></p>
+        <button class="btn gold go-pay" type="button" data-t="unlock"></button>
+        <div class="price" data-t="price"></div>
+      </div>
+    </div>
+    <p class="muted center" data-t="tapHint"></p>
+    <div class="panel" id="downloads" hidden>
+      <h2 data-t="paidTitle"></h2>
+      <p class="muted" data-t="paidText"></p>
+      <div id="letterBox" class="letter-box" hidden></div>
+      <div class="photos-box" id="photosBox">
+        <h3 data-t="photosTitle"></h3>
+        <p class="muted small" data-t="photosHint"></p>
+        <div class="thumbs" id="thumbs"></div>
+        <label class="btn" id="photosAdd"><input type="file" id="photoInput" accept="image/*" multiple hidden><span id="photosAddText"></span></label>
+        <div class="status" id="photosStatus" role="status"></div>
+      </div>
+      <div class="dl">
+        <button class="btn gold" id="dlSlides" type="button" data-t="dlSlides"></button>
+        <button class="btn" id="dlScreen" type="button" data-t="dlBookScreen"></button>
+        <button class="btn" id="dlPrint" type="button" data-t="dlBookPrint"></button>
+        <a class="link" href="imprimir.html" id="printGuide" data-t="printGuide"></a>
+      </div>
+      <div class="status" id="dlStatus" role="status"></div>
+      <button class="link" id="again" type="button" data-t="newChat"></button>
+    </div>
+    <div class="center" id="unlockBar">
+      <button class="btn gold go-pay" type="button" data-t="unlock"></button>
+    </div>
+  </section>
+
+  <!-- Pago -->
+  <section id="pay" class="view">
+    <div class="panel">
+      <h2 data-t="payTitle"></h2>
+      <p class="muted" data-t="payIncludes"></p>
+      <div class="amount" id="amount"></div>
+      <div id="payForm">
+        <label class="field"><span data-t="email"></span>
+          <input type="email" id="email" autocomplete="email" inputmode="email" required>
+          <small class="muted" data-t="emailHint"></small>
+        </label>
+        <label class="consent"><input type="checkbox" id="consent"> <span data-th="consent"></span></label>
+        <button class="btn gold" id="payBtn" type="button" data-t="payButton"></button>
+      </div>
+      <div id="boldBox" class="bold-box"></div>
+      <p class="muted small" data-t="payNote"></p>
+      <p class="test-badge" id="testBadge" hidden data-t="testMode"></p>
+      <div class="status" id="payStatus" role="status"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="privacy-badge small"><span aria-hidden="true">🔒</span> <b data-t="privacy"></b></div>
+  <div data-t="footer"></div>
+  <nav class="legal-links"><a href="privacidad.html" data-t="privacyLink"></a> · <a href="terminos.html" data-t="termsLink"></a> · <a href="imprimir.html" data-t="printLink"></a></nav>
+</footer>
+
+<script type="module" src="src/web/app.js"></script>
+</body>
+</html>

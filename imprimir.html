@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cómo imprimir su libro · Love Wrapped by MAVA</title>
+<meta name="theme-color" content="#1C1C45">
+<link rel="stylesheet" href="src/web/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./"><span class="lw">Love Wrapped</span><span class="by">by MAVA</span></a>
+  <button class="lang" id="lang" type="button"></button>
+</header>
+
+<main class="guide">
+  <!-- Español -->
+  <div data-l="es">
+    <div class="kicker">El libro de su historia</div>
+    <h1>Cómo imprimirlo</h1>
+    <p>Su libro está listo para imprimirse como fotolibro cuadrado de <b>20 × 20 cm</b>. Solo necesitan el archivo correcto y una imprenta o tienda de fotolibros.</p>
+
+    <h2>1. Usa el archivo “para imprenta”</h2>
+    <p>Descarga <b>“Libro para imprenta (PDF)”</b>, no el de pantalla. Ese archivo ya trae todo lo que pide una imprenta:</p>
+    <div class="specs">
+      <b>Tamaño final</b><span>20 × 20 cm</span>
+      <b>Con sangrado</b><span>20,6 × 20,6 cm (3 mm por lado)</span>
+      <b>Calidad</b><span>300 dpi</span>
+      <b>Páginas</b><span>16, más 1 por cada 2 fotos que agreguen</span>
+    </div>
+
+    <h2>2. Elige dónde imprimirlo</h2>
+    <ul>
+      <li>Cualquier imprenta digital o tienda de fotolibros que haga libros <b>cuadrados de 20 × 20 cm</b>.</li>
+      <li>Diles que el PDF <b>ya trae 3 mm de sangrado</b> y que no le agreguen márgenes ni lo “ajusten a la página”.</li>
+      <li>Si su servicio pide un mínimo de páginas o un número par (por ejemplo 20 o 24), pueden agregar páginas en blanco al final o usar esas páginas para fotos suyas.</li>
+    </ul>
+
+    <h2>3. Recomendaciones</h2>
+    <ul>
+      <li><b>Pasta dura</b> y papel <b>mate</b> o semimate de 150 g o más: los colores oscuros de la noche se ven más elegantes.</li>
+      <li>Pidan una <b>prueba de color</b> si la imprenta la ofrece.</li>
+      <li>Si lo quieren para Navidad, encárguenlo con tiempo: los fotolibros suelen tardar entre 5 y 10 días hábiles.</li>
+    </ul>
+
+    <h2>¿Solo lo quieren ver?</h2>
+    <p>Para verlo en el celular o mandarlo por WhatsApp, usen el <b>“Libro para pantalla (PDF)”</b>: pesa menos y se ve igual de lindo.</p>
+
+    <a class="back" href="./">← Volver a su historia</a>
+  </div>
+
+  <!-- English -->
+  <div data-l="en">
+    <div class="kicker">The book of your story</div>
+    <h1>How to print it</h1>
+    <p>Your book is ready to be printed as a <b>20 × 20 cm</b> (about 8 × 8 in) square photo book. You only need the right file and a print shop or photo book service.</p>
+
+    <h2>1. Use the “print” file</h2>
+    <p>Download <b>“Book for printing (PDF)”</b>, not the screen one. It already has everything a print shop asks for:</p>
+    <div class="specs">
+      <b>Final size</b><span>20 × 20 cm</span>
+      <b>With bleed</b><span>20.6 × 20.6 cm (3 mm per side)</span>
+      <b>Quality</b><span>300 dpi</span>
+      <b>Pages</b><span>16, plus 1 for every 2 photos you add</span>
+    </div>
+
+    <h2>2. Choose where to print it</h2>
+    <ul>
+      <li>Any digital print shop or photo book service that makes <b>20 × 20 cm square</b> books.</li>
+      <li>Tell them the PDF <b>already includes 3 mm bleed</b> and not to add margins or “fit to page”.</li>
+      <li>If the service needs a minimum or even page count (for example 20 or 24), add blank pages at the end or use them for your own photos.</li>
+    </ul>
+
+    <h2>3. Tips</h2>
+    <ul>
+      <li><b>Hardcover</b> and <b>matte</b> or semi-matte paper, 150 gsm or more: the dark night colors look more elegant.</li>
+      <li>Ask for a <b>color proof</b> if the print shop offers one.</li>
+      <li>If it’s a Christmas gift, order early: photo books usually take 5 to 10 business days.</li>
+    </ul>
+
+    <h2>Just want to look at it?</h2>
+    <p>To see it on your phone or send it on WhatsApp, use <b>“Book for screen (PDF)”</b>: it’s lighter and looks just as lovely.</p>
+
+    <a class="back" href="./">← Back to your story</a>
+  </div>
+</main>
+
+<script>
+  const btn = document.getElementById('lang');
+  const set = (l) => {
+    document.documentElement.lang = l;
+    btn.textContent = l === 'es' ? 'English' : 'Español';
+    document.title = l === 'es' ? 'Cómo imprimir su libro · Love Wrapped by MAVA' : 'How to print your book · Love Wrapped by MAVA';
+  };
+  let lang = (localStorage.getItem('lw-lang') || navigator.language || 'es').startsWith('en') ? 'en' : 'es';
+  set(lang);
+  btn.onclick = () => { lang = lang === 'es' ? 'en' : 'es'; localStorage.setItem('lw-lang', lang); set(lang); };
+</script>
+</body>
+</html>

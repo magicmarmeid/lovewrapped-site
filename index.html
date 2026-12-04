@@ -9,6 +9,11 @@
 <link rel="stylesheet" href="src/web/site.css">
 </head>
 <body>
+<div class="inapp" id="inapp" hidden role="note">
+  <p id="inappText"></p>
+  <a class="btn gold small" id="inappOpen" href="#"></a>
+  <button class="inapp-x" id="inappClose" type="button" aria-label="Cerrar">×</button>
+</div>
 <header class="top">
   <a class="logo" href="./"><span class="lw">Love Wrapped</span><span class="by">by MAVA</span></a>
   <button class="lang" id="lang" type="button">English</button>
@@ -22,6 +27,11 @@
       <svg class="hero-star" viewBox="-1 -1 2 2" aria-hidden="true"><path fill="#C9A55F" d="M0,-1 C0.08,-0.2 0.2,-0.08 1,0 C0.2,0.08 0.08,0.2 0,1 C-0.08,0.2 -0.2,0.08 -1,0 C-0.2,-0.08 -0.08,-0.2 0,-1Z"/></svg>
       <h1 class="title-caps" data-t="heroTitle"></h1>
       <p class="sub" data-t="heroSub"></p>
+      <ol class="wa-steps">
+        <li><span class="ic"><svg class="wa" viewBox="0 0 24 24" aria-label="WhatsApp" role="img"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span data-th="waStep1"></span></li>
+        <li><span class="ic" aria-hidden="true">📲</span><span data-th="waStep2"></span></li>
+        <li><span class="ic" aria-hidden="true">✨</span><span data-th="waStep3"></span></li>
+      </ol>
       <div class="privacy-badge"><span aria-hidden="true">🔒</span> <b data-t="privacy"></b></div>
       <button class="btn gold go-upload" type="button" data-t="cta"></button>
       <div class="price" data-t="price"></div>
@@ -155,6 +165,14 @@
         </label>
         <label class="consent"><input type="checkbox" id="consent"> <span data-th="consent"></span></label>
         <button class="btn gold" id="payBtn" type="button" data-t="payButton"></button>
+        <div class="or"><span data-t="or"></span></div>
+        <div class="code-box">
+          <p class="code-hint" data-t="codeHint"></p>
+          <div class="code-row">
+            <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código">
+            <button class="btn" id="codeBtn" type="button" data-t="codeUse"></button>
+          </div>
+        </div>
       </div>
       <div id="boldBox" class="bold-box"></div>
       <p class="muted small" data-t="payNote"></p>
@@ -167,6 +185,7 @@
 <footer class="foot">
   <div class="privacy-badge small"><span aria-hidden="true">🔒</span> <b data-t="privacy"></b></div>
   <div data-t="footer"></div>
+  <p class="tm-note" data-t="tmNote"></p>
   <nav class="legal-links"><a href="privacidad.html" data-t="privacyLink"></a> · <a href="terminos.html" data-t="termsLink"></a> · <a href="imprimir.html" data-t="printLink"></a></nav>
 </footer>
 

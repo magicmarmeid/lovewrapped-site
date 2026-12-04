@@ -190,3 +190,28 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .how-safe ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px;font-size:.93rem;line-height:1.5}
 .how-safe .airplane{margin-top:14px;background:#FFFBF3;border:1px solid rgba(201,162,90,.45);border-radius:14px;padding:12px 14px;font-size:.93rem}
 .how-safe .small{margin-top:10px;text-align:center}
+
+/* Pagar o usar código */
+#pay .or{display:flex;align-items:center;gap:12px;margin:18px 0 10px;color:var(--indigo);opacity:.6;font-size:.9rem}
+#pay .or::before,#pay .or::after{content:'';flex:1;height:1px;background:currentColor;opacity:.4}
+.code-box{text-align:left}
+.code-hint{font-size:.95rem;line-height:1.45;margin:0 0 10px;text-align:center}
+.code-row{display:flex;gap:8px}
+.code-row input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em;padding:12px 14px;border:1.5px solid rgba(64,64,127,.25);border-radius:14px;font:inherit;background:#fff}
+.code-row .btn{white-space:nowrap;padding-left:18px;padding-right:18px}
+
+/* 3 pasitos: de WhatsApp a Love Wrapped */
+.wa-steps{list-style:none;margin:6px 0 4px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;max-width:360px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(235,215,168,.25);border-radius:18px;position:relative}
+.wa-steps li{display:flex;gap:12px;align-items:flex-start;font-size:.95rem;line-height:1.4;color:var(--cream)}
+.wa-steps .ic{flex:0 0 30px;height:30px;display:grid;place-items:center;font-size:1.25rem;background:rgba(255,255,255,.1);border-radius:50%}
+.wa-steps .wa{width:20px;height:20px}
+.wa-steps b{color:var(--gold2);font-weight:600}
+.tm-note{font-family:var(--sans);font-size:.72rem;opacity:.6;max-width:40ch;margin:6px auto 0;text-align:center}
+
+/* Aviso dentro de Instagram */
+.inapp{position:sticky;top:0;z-index:50;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 44px 14px 18px;background:#FFF6E6;color:var(--ink);border-bottom:1px solid rgba(201,165,95,.5);text-align:center;font-size:.92rem;line-height:1.4;box-shadow:0 6px 20px rgba(28,28,69,.12)}
+.inapp[hidden]{display:none}
+.inapp p{margin:0}
+.inapp small{opacity:.75}
+.inapp .btn{padding:10px 22px}
+.inapp-x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;background:none;font-size:1.5rem;line-height:1;color:var(--ink);opacity:.6;cursor:pointer}

@@ -37,6 +37,13 @@
   .login{max-width:360px;margin:60px auto;background:#fff;border:1px solid #E6DDF0;border-radius:20px;padding:24px}
   .login input{width:100%;padding:12px 14px;border:1.5px solid #D9CFE8;border-radius:12px;font:inherit;margin:10px 0 14px}
   .hint{font-size:.85rem;color:#6b6b8a}
+  .gift{background:#fff;border:1px solid #E6DDF0;border-radius:16px;padding:6px 16px 16px;margin-top:22px}
+  .btn-gold{background:linear-gradient(180deg,#D9B978,#C9A55F);color:#1C1C45;border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:600;cursor:pointer}
+  .gift-out{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .gift-code{font-family:var(--serif);font-size:2.2rem;letter-spacing:.08em;color:var(--indigo)}
+  .gift-out textarea{width:100%;font:inherit;font-size:.9rem;padding:10px;border:1px solid #E6DDF0;border-radius:12px;resize:none}
+  .gift details{margin-top:12px}
+  .gift summary{cursor:pointer;color:var(--indigo)}
   input.search{padding:9px 12px;border:1.5px solid #D9CFE8;border-radius:10px;font:inherit;min-width:220px}
   .orders td.when{white-space:nowrap}
   @media (max-width:640px){
@@ -102,6 +109,21 @@
     </div>
     <p class="hint">Valores antes de la comisión de Bold. Las horas y los días son de Colombia.</p>
 
+    <div class="gift">
+      <h2>Código de regalo para clientas MAVA</h2>
+      <p class="hint">Cuando vendas una joya, crea un código y mándaselo por WhatsApp. Sirve una sola vez y le da su Love Wrapped gratis.</p>
+      <button class="btn-gold" type="button" id="newCode">Crear código</button>
+      <div class="gift-out" id="giftOut" hidden>
+        <div class="gift-code" id="giftCode"></div>
+        <textarea id="giftMsg" rows="4" readonly></textarea>
+        <div class="row"><button class="btn-gold" type="button" id="copyMsg">Copiar mensaje para WhatsApp</button><button class="link-btn" type="button" id="copyCode">Copiar solo el código</button></div>
+      </div>
+      <p class="status" id="giftStatus" role="status"></p>
+      <details id="giftsBox" hidden><summary>Códigos creados</summary>
+        <div class="scroll"><table class="orders"><thead><tr><th>Código</th><th>Estado</th><th>Creado</th></tr></thead><tbody id="gifts"></tbody></table></div>
+      </details>
+    </div>
+
     <h2>Ventas por día · últimos 30 días</h2>
     <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
 
@@ -150,6 +172,41 @@
     return body;
   }
 
+  const SITE = 'https://magicmarmeid.github.io/lovewrapped-site/';
+  async function newCode() {
+    $('#newCode').disabled = true;
+    $('#giftStatus').textContent = 'Creando…';
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/sales`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', apikey: SUPABASE_ANON_KEY },
+        body: JSON.stringify({ password, action: 'new_code' }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.code) throw new Error(body.error || res.status);
+      $('#giftCode').textContent = body.code;
+      $('#giftMsg').value = `¡Gracias por tu compra en MAVA! 🎁 Te regalamos tu Love Wrapped: convierte tu chat de WhatsApp en historias para Instagram y un libro de su historia.\n\nEntra aquí: ${SITE}\nTu código: ${body.code}`;
+      $('#giftOut').hidden = false;
+      $('#giftStatus').textContent = '';
+      refresh();
+    } catch {
+      $('#giftStatus').textContent = 'No se pudo crear el código. Intenta de nuevo.';
+    } finally {
+      $('#newCode').disabled = false;
+    }
+  }
+  async function copy(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = '¡Copiado!';
+      setTimeout(() => (btn.textContent = old), 1500);
+    } catch { /* sin permiso: se puede copiar a mano */ }
+  }
+  $('#newCode').onclick = newCode;
+  $('#copyMsg').onclick = (e) => copy($('#giftMsg').value, e.target);
+  $('#copyCode').onclick = (e) => copy($('#giftCode').textContent, e.target);
+
   async function refresh() {
     $('#updated').textContent = 'Cargando…';
     try {
@@ -177,6 +234,9 @@
     chart(data.daily);
     $('#codesBox').hidden = !data.codes.length;
     $('#codes').innerHTML = data.codes.map((c) => `<tr><td>${esc(c.code)}</td><td class="num">${c.orders}</td><td class="num">${cop(c.revenue)}</td></tr>`).join('');
+    const gifts = data.gifts || [];
+    $('#giftsBox').hidden = !gifts.length;
+    $('#gifts').innerHTML = gifts.map((g) => `<tr><td>${esc(g.code)}</td><td>${g.uses > 0 ? 'Usado ✓' : 'Sin usar'}</td><td>${when(g.created_at)}</td></tr>`).join('');
     table();
   }
 

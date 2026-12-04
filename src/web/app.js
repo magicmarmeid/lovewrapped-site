@@ -9,7 +9,7 @@ import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls
 import { shortNames, formatters, copy } from '../render/copy.js';
 import { UI } from './i18n.js';
 import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js';
-import { createOrder, confirmOrder, mountBoldButton, writeLetter } from './pay.js';
+import { createOrder, confirmOrder, checkCode, mountBoldButton, writeLetter } from './pay.js';
 
 const $ = (s) => document.querySelector(s);
 const FONT_BASE = new URL('../../assets/fonts', import.meta.url).href;
@@ -259,32 +259,74 @@ function openPay() {
   $('#boldBox').innerHTML = '';
   $('#payForm').hidden = false;
   $('#payStatus').textContent = '';
+  $('#code').value = '';
   $('#testBadge').hidden = !DEMO_PAYMENTS;
   showAmount();
   go('pay');
 }
-// Sin códigos de descuento por ahora (decisión de la fundadora). El servidor ya los soporta si se activan.
+// Pagar, o usar un código (p. ej. el que MAVA le da a quien compró una joya).
+$('#payBtn').onclick = () => startPay(null);
+$('#codeBtn').onclick = async () => {
+  const code = $('#code').value.trim().toUpperCase();
+  const st = $('#payStatus');
+  if (!code) {
+    $('#code').focus();
+    return;
+  }
+  if (!formReady()) return;
+  $('#codeBtn').disabled = true;
+  st.className = 'status';
+  st.innerHTML = '<span class="spinner"></span>';
+  try {
+    const c = await checkCode(code);
+    if (!c.valid) {
+      st.className = 'status error';
+      st.textContent = t().codeBad;
+      return;
+    }
+    appliedCode = { ...c, code };
+    showAmount();
+    st.textContent = t().codeOk(c.percent);
+    await startPay(code);
+  } catch {
+    st.className = 'status error';
+    st.textContent = t().genericError;
+  } finally {
+    $('#codeBtn').disabled = false;
+  }
+};
+$('#code').onkeydown = (e) => e.key === 'Enter' && $('#codeBtn').click();
 
-$('#payBtn').onclick = async () => {
+/** Correo válido y casilla de aceptación marcada. */
+function formReady() {
   const email = $('#email').value.trim();
   const st = $('#payStatus');
-  st.className = 'status';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     st.className = 'status error';
     st.textContent = t().invalidEmail;
     $('#email').focus();
-    return;
+    return false;
   }
   if (!$('#consent').checked) {
     st.className = 'status error';
     st.textContent = t().consentNeeded;
     $('#consent').focus();
-    return;
+    return false;
   }
+  return true;
+}
+
+async function startPay(code) {
+  const email = $('#email').value.trim();
+  const st = $('#payStatus');
+  if (!formReady()) return;
   $('#payBtn').disabled = true;
-  st.innerHTML = '<span class="spinner"></span>';
+  if (!code) {
+    st.className = 'status';
+    st.innerHTML = '<span class="spinner"></span>';
+  }
   try {
-    const order = await createOrder({ email, code: null, lang: state.lang });
+    const order = await createOrder({ email, code, lang: state.lang });
     state.orderId = order.orderId;
     save();
     st.textContent = '';
@@ -305,7 +347,7 @@ $('#payBtn').onclick = async () => {
   } finally {
     $('#payBtn').disabled = false;
   }
-};
+}
 
 /** Pago confirmado: se desbloquea todo y se pide la carta. */
 function onPaid(orderId) {
@@ -677,6 +719,35 @@ $('#again').onclick = () => {
   Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, names: {}, letter: null, letterLeft: null });
   go('upload');
 };
+
+// ---------- dentro de Instagram / Facebook / TikTok ----------
+// Su navegador interno pierde el chat al salir a WhatsApp o al banco, y no deja
+// guardar bien en Fotos. Se sugiere (sin obligar) abrir en Safari o Chrome.
+function inAppBrowser() {
+  const ua = navigator.userAgent || '';
+  if (!/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok/i.test(ua)) return null;
+  return /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : 'other';
+}
+function showInAppBanner() {
+  const kind = inAppBrowser();
+  if (!kind || sessionStorage.getItem('lw-inapp-ok')) return;
+  const here = location.href.replace(/^https?:\/\//, '');
+  $('#inappText').innerHTML = t().inAppText(kind);
+  const open = $('#inappOpen');
+  if (kind === 'ios') {
+    open.href = `x-safari-https://${here}`;
+    open.textContent = t().inAppSafari;
+  } else if (kind === 'android') {
+    open.href = `intent://${here}#Intent;scheme=https;package=com.android.chrome;end`;
+    open.textContent = t().inAppChrome;
+  } else open.hidden = true;
+  $('#inapp').hidden = false;
+  $('#inappClose').onclick = () => {
+    sessionStorage.setItem('lw-inapp-ok', '1');
+    $('#inapp').hidden = true;
+  };
+}
+showInAppBanner();
 
 // ---------- inicio ----------
 applyLang();

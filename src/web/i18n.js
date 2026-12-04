@@ -7,6 +7,7 @@ export const UI = {
   es: {
     langName: 'English',
     privacy: 'Tu chat nunca sale de tu celular',
+    privacyBadge: '<b>Tu chat nunca sale de tu celular</b>: no se envía, no se guarda y nadie lo ve.',
     safeTitle: '¿Cómo cuidamos tu chat?',
     safeList:
       '<li><b>Se lee en tu celular.</b> Tu teléfono cuenta los mensajes y crea tus historias y tu libro. El chat no se sube a ningún lado.</li>' +
@@ -19,9 +20,8 @@ export const UI = {
       'Todo pasa dentro de tu propio teléfono. Tu conversación nunca se sube ni se guarda, y nadie la ve: ni nosotros.',
     heroKicker: 'Navidad 2026',
     heroTitle: 'Su historia, envuelta para regalar',
-    waStep1: '<b>En WhatsApp</b>, abre su chat → toca el nombre → <i>Exportar chat</i> → <i>Sin archivos</i>',
-    waStep2: '<b>Súbelo aquí</b>: se lee solo en tu celular',
-    waStep3: '<b>Mira sus historias</b> y regálalas',
+    waStep1: '<b>En WhatsApp</b>, abre el chat de tu persona favorita → toca el nombre → <i>Exportar chat</i> → <i>Sin archivos</i>',
+    waStep2: '<b>Súbelo aquí</b>',
     tmNote: 'WhatsApp es una marca de Meta. Love Wrapped no está afiliado a WhatsApp ni a Meta.',
     heroSub:
       'Convierte su chat de WhatsApp en historias para Instagram, un libro de su historia y una carta escrita para ustedes.',
@@ -135,6 +135,7 @@ export const UI = {
   en: {
     langName: 'Español',
     privacy: 'Your chat never leaves your phone',
+    privacyBadge: '<b>Your chat never leaves your phone</b>: it isn’t sent, stored or seen by anyone.',
     safeTitle: 'How do we protect your chat?',
     safeList:
       '<li><b>It is read on your phone.</b> Your phone counts the messages and creates your stories and book. The chat is never uploaded.</li>' +
@@ -146,9 +147,8 @@ export const UI = {
     privacyLong: 'Everything happens inside your own phone. Your conversation is never uploaded or stored, and nobody sees it: not even us.',
     heroKicker: 'Christmas 2026',
     heroTitle: 'Your story, wrapped as a gift',
-    waStep1: '<b>In WhatsApp</b>, open your chat → tap the name → <i>Export chat</i> → <i>Without media</i>',
-    waStep2: '<b>Upload it here</b>: it is only read on your phone',
-    waStep3: '<b>See your stories</b> and gift them',
+    waStep1: '<b>In WhatsApp</b>, open the chat with your favorite person → tap the name → <i>Export chat</i> → <i>Without media</i>',
+    waStep2: '<b>Upload it here</b>',
     tmNote: 'WhatsApp is a trademark of Meta. Love Wrapped is not affiliated with WhatsApp or Meta.',
     heroSub: 'Turn your WhatsApp chat into Instagram stories, a book of your story and a letter written for you.',
     cta: 'Create my Love Wrapped',

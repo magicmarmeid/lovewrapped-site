@@ -43,7 +43,7 @@ h1,h2,h3{font-weight:400}
 .hero .sub{font-family:var(--serif);font-style:italic;font-size:1.3rem;line-height:1.35;max-width:30ch;color:var(--lilac)}
 .price{font-size:.8rem;letter-spacing:.08em;opacity:.8}
 
-.privacy-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;background:rgba(235,215,168,.14);border:1px solid rgba(235,215,168,.45);color:var(--gold2);font-size:.95rem}
+.privacy-badge{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:18px;max-width:360px;text-align:left;line-height:1.35;background:rgba(235,215,168,.14);border:1px solid rgba(235,215,168,.45);color:var(--gold2);font-size:.95rem}
 .privacy-badge b{font-weight:600}
 .cream .privacy-badge,.panel .privacy-badge,.foot .privacy-badge{background:rgba(64,64,127,.07);border-color:rgba(64,64,127,.25);color:var(--indigo)}
 .privacy-badge.small{font-size:.8rem;padding:7px 12px}

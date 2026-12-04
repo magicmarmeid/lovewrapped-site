@@ -1,9 +1,10 @@
-// Las historias verticales (hasta 17) 9:16 (1080 x 1920) para historias de Instagram.
+// Las historias verticales (hasta 18) 9:16 (1080 x 1920) para historias de Instagram.
 // Cada slide es un documento HTML independiente; luego se convierte a PNG.
 // Zona segura: Instagram tapa ~220 px arriba y ~260 px abajo.
 
 import { baseCSS, star, starField, esc, withEmoji, PALETTE } from './theme.js';
 import { copy, formatters, shortNames } from './copy.js';
+import { gemSvg } from './stones.js';
 
 const W = 1080;
 const H = 1920;
@@ -83,11 +84,11 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
   requestAnimationFrame(step);});
 })();</script>`;
 
-function page(cls, body, { fontBase, seed = 1, sky = true, animate = false }) {
+function page(cls, body, { fontBase, seed = 1, sky = true, animate = false, over = '' }) {
   const stars = sky && (cls === 'night' || cls === 'dusk' || cls === 'velvet') ? starField(W, H, cls === 'velvet' ? 70 : 140, seed) : '';
   const lightSky = sky && (cls === 'cream' || cls === 'dawn') ? starField(W, H, 26, seed, PALETTE.gold) : '';
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${baseCSS(fontBase)}${CSS}${animate ? ANIM_CSS : ''}</style></head>
-<body><div class="slide ${cls}${animate ? ' anim' : ''}">${stars}${lightSky}<div class="content" style="position:relative;width:100%">${body}</div>
+<body><div class="slide ${cls}${animate ? ' anim' : ''}">${stars}${lightSky}<div class="content" style="position:relative;width:100%">${body}</div>${over}
 <div class="brand"><span class="lw">Love Wrapped</span><span class="by">by MAVA</span></div></div>${animate ? ANIM_JS : ''}</body></html>`;
 }
 
@@ -100,7 +101,7 @@ function fitQuote(text) {
 
 /**
  * stats: resultado de computeStats
- * opts: { lang, relationship, fontBase, names (sobrescribir nombres), year }
+ * opts: { lang, relationship, fontBase, names (sobrescribir nombres), year, stone (pickStone) }
  * Devuelve [{ id, html }] (hasta 17: las que no tienen datos se omiten)
  */
 export function renderSlides(stats, opts = {}) {
@@ -522,6 +523,45 @@ export function renderSlides(stats, opts = {}) {
       <div class="serif it" style="font-size:66px">${esc(t.endLine)}</div>
     `, { ...ctx, seed: 116 }),
   });
+
+  // 16. La joya: la piedra de su historia (aniversario, cumpleaños o el mes en que empezaron).
+  const st = opts.stone;
+  if (st) {
+    const monthName = new Date(2026, st.month - 1, 1).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-CO', { month: 'long' });
+    const name = esc(st.stone[lang] || st.stone.es);
+    const why = esc(t.stoneWhy[st.reason](monthName));
+    const cta = `
+        <div class="sans" style="font-size:26px;letter-spacing:.12em;text-transform:uppercase;color:var(--indigo);margin-top:18px">${why}</div>
+        <div class="serif" style="font-size:42px;line-height:1.25;color:var(--ink);max-width:760px;margin:34px auto 0">${withEmoji(t.stoneCta).replace(' DM ', ' DM<br>')}</div>
+        <div class="sans" style="font-size:30px;font-weight:600;letter-spacing:.14em;color:var(--gold);margin-top:20px">@MAVAJEWELRY.CO</div>`;
+    // Con foto de MAVA: todo en posiciones fijas (la foto se pinta encima en el canvas).
+    const P = { x: 200, y: 560, s: 680 };
+    const over = st.photo
+      ? `<div style="position:absolute;left:96px;right:96px;top:200px;height:330px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+          <div class="kicker">${esc(t.stoneKicker)}</div>
+          <div class="script" style="font-size:92px;line-height:1.05;color:var(--indigo);margin-top:26px">${esc(t.stoneTitle).replace(', ', ',<br>')}</div>
+        </div>
+        <div style="position:absolute;left:${P.x}px;top:${P.y}px;width:${P.s}px;height:${P.s}px;border-radius:36px;overflow:hidden;background:#F3EEE8;box-shadow:0 30px 70px rgba(42,37,80,.16)">
+          <img src="${esc(st.photo)}" alt="" data-photo data-x="${P.x}" data-y="${P.y}" data-s="${P.s}" data-r="36" data-z="1.45" style="display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.45)">
+        </div>
+        <div class="sans" style="position:absolute;left:0;right:0;top:${P.y + P.s + 14}px;font-size:19px;letter-spacing:.1em;color:var(--indigo);opacity:.55">${esc(t.stoneIllustrative)}</div>
+        <div style="position:absolute;left:96px;right:96px;top:${P.y + P.s + 66}px">
+          <div class="serif it" style="font-size:92px;font-weight:500;color:var(--ink);line-height:1">${name}</div>${cta}
+        </div>`
+      : '';
+    slides.push({
+      id: '16-joya',
+      html: st.photo
+        ? page('cream', '', { ...ctx, seed: 117, over })
+        : page('cream', `
+        <div class="kicker">${esc(t.stoneKicker)}</div>
+        <div class="script" style="font-size:104px;color:var(--indigo);margin-top:36px">${esc(t.stoneTitle)}</div>
+        <div style="margin:70px 0 50px">${gemSvg(st.stone, '400px', 'gem')}</div>
+        <div class="serif it" style="font-size:108px;font-weight:500;color:var(--ink);line-height:1">${name}</div>
+        <div class="rule" style="margin:40px auto 0"></div>${cta}
+      `, { ...ctx, seed: 117 }),
+    });
+  }
 
   // Números en orden según las que sí salieron (algunas se omiten si no hay datos).
   return slides.map((sl, i) => ({ ...sl, id: `${i + 1}-${sl.id.replace(/^\d+-/, '')}` }));

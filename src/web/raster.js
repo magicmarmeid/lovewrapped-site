@@ -86,7 +86,47 @@ async function draw(svg, w, h, scale, type, quality, paint) {
 export async function slideToPng(html, { width = 1080, height = 1920, scale = 1, baseUrl } = {}) {
   const { css, doc } = await prepare(html, baseUrl);
   const node = doc.body.firstElementChild;
-  return draw(svgFor(css, node, width, height), width, height, scale, 'image/png');
+  const shots = takeShots(node);
+  const paint = shots.length ? (ctx, sc) => paintShots(ctx, shots, sc) : null;
+  return draw(svgFor(css, node, width, height), width, height, scale, 'image/png', undefined, paint);
+}
+
+// iPhone (Safari) no dibuja <img> dentro del SVG: las fotos se quitan de la
+// página y se pintan encima, ya en el canvas. data-x/y/s: posición y lado
+// (px en historias, mm en el libro); data-cx/cy/rot: giro; data-r: esquinas; data-z: acercar.
+function takeShots(root) {
+  return [...root.querySelectorAll('img[data-photo]')].map((img) => {
+    const d = img.dataset;
+    const s = +d.s;
+    const shot = { src: img.getAttribute('src'), x: +d.x, y: +d.y, s, cx: d.cx ? +d.cx : +d.x + s / 2, cy: d.cy ? +d.cy : +d.y + s / 2, rot: +d.rot || 0, r: +d.r || 0, z: +d.z || 1 };
+    img.removeAttribute('src');
+    return shot;
+  });
+}
+
+async function paintShots(ctx, shots, k) {
+  for (const sh of shots) {
+    const im = new Image();
+    im.src = sh.src;
+    await im.decode().catch(() => new Promise((res) => (im.onload = im.onerror = res)));
+    if (!im.naturalWidth) continue;
+    // "object-fit: cover": recorte cuadrado centrado.
+    const side = Math.min(im.naturalWidth, im.naturalHeight) / sh.z;
+    const sx = (im.naturalWidth - side) / 2;
+    const sy = (im.naturalHeight - side) / 2;
+    const x = (sh.x - sh.cx) * k, y = (sh.y - sh.cy) * k, w = sh.s * k;
+    ctx.save();
+    ctx.translate(sh.cx * k, sh.cy * k);
+    ctx.rotate((sh.rot * Math.PI) / 180);
+    if (sh.r) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, w, sh.r * k);
+      else ctx.rect(x, y, w, w);
+      ctx.clip();
+    }
+    ctx.drawImage(im, sx, sy, side, side, x, y, w, w);
+    ctx.restore();
+  }
 }
 
 /**
@@ -101,33 +141,8 @@ export async function bookToJpegs(html, { pageMm, dpi = 150, quality = 0.9, base
   const out = [];
   const pxPerMm = 96 / 25.4;
   for (let i = 0; i < pages.length; i++) {
-    // Fotos: se quitan de la página y se pintan encima, ya en el canvas.
-    const shots = [...pages[i].querySelectorAll('img[data-photo]')].map((img) => {
-      const d = img.dataset;
-      const shot = { src: img.getAttribute('src'), x: +d.x, y: +d.y, s: +d.s, cx: +d.cx, cy: +d.cy, rot: +d.rot };
-      img.removeAttribute('src');
-      return shot;
-    });
-    const paint = shots.length
-      ? async (ctx, scale) => {
-          for (const sh of shots) {
-            const im = new Image();
-            im.src = sh.src;
-            await im.decode().catch(() => new Promise((res) => (im.onload = im.onerror = res)));
-            if (!im.naturalWidth) continue;
-            const k = pxPerMm * scale;
-            // "object-fit: cover": recorte cuadrado centrado.
-            const side = Math.min(im.naturalWidth, im.naturalHeight);
-            const sx = (im.naturalWidth - side) / 2;
-            const sy = (im.naturalHeight - side) / 2;
-            ctx.save();
-            ctx.translate(sh.cx * k, sh.cy * k);
-            ctx.rotate((sh.rot * Math.PI) / 180);
-            ctx.drawImage(im, sx, sy, side, side, (sh.x - sh.cx) * k, (sh.y - sh.cy) * k, sh.s * k, sh.s * k);
-            ctx.restore();
-          }
-        }
-      : null;
+    const shots = takeShots(pages[i]);
+    const paint = shots.length ? (ctx, sc) => paintShots(ctx, shots, pxPerMm * sc) : null;
     out.push(await draw(svgFor(css, pages[i], px, px), px, px, scale, 'image/jpeg', quality, paint));
     onProgress?.(i + 1, pages.length);
   }

@@ -207,3 +207,9 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .inapp small{opacity:.75}
 .inapp .btn{padding:10px 22px}
 .inapp-x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;background:none;font-size:1.5rem;line-height:1;color:var(--ink);opacity:.6;cursor:pointer}
+
+/* Fechas especiales */
+.date-row{display:grid;gap:6px;font-size:.9rem}
+.date-row[hidden]{display:none}
+.date-row .dm{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.date-row select{width:100%;padding:11px 12px;border:1.5px solid rgba(64,64,127,.25);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}

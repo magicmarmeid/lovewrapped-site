@@ -3,6 +3,7 @@
 
 import { analyzeFile } from '../core/index.js';
 import { renderSlides } from '../render/slides.js';
+import { pickStone } from '../render/stones.js';
 import { renderBook, TRIM_MM, BLEED_MM } from '../render/book.js';
 import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls } from './photos.js';
 import { shortNames, formatters, copy } from '../render/copy.js';
@@ -69,7 +70,7 @@ for (const b of document.querySelectorAll('.go-pay')) b.onclick = () => openPay(
 // ---------- guardar en el celular (sin el chat: solo las estadísticas) ----------
 function save() {
   if (!state.stats) return;
-  const data = { v: 1, at: Date.now(), lang: state.lang, stats: state.stats, rel: state.rel, names: state.names, jokes: state.jokes, paid: state.paid, orderId: state.orderId, phraseAsked: state.phraseAsked };
+  const data = { v: 1, at: Date.now(), lang: state.lang, stats: state.stats, rel: state.rel, names: state.names, jokes: state.jokes, dates: state.dates, paid: state.paid, orderId: state.orderId, phraseAsked: state.phraseAsked };
   try {
     localStorage.setItem(STORE, JSON.stringify(data));
   } catch {
@@ -80,7 +81,7 @@ function restore() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!d || Date.now() - d.at > STORE_DAYS * 864e5) return false;
-    Object.assign(state, { stats: d.stats, rel: d.rel, names: d.names, jokes: d.jokes, paid: d.paid, orderId: d.orderId, phraseAsked: !!d.phraseAsked });
+    Object.assign(state, { stats: d.stats, rel: d.rel, names: d.names, jokes: d.jokes, dates: d.dates || {}, paid: d.paid, orderId: d.orderId, phraseAsked: !!d.phraseAsked });
     return true;
   } catch {
     return false;
@@ -116,6 +117,7 @@ async function handleFile(file) {
   state.rel = r.stats.participants.length > 2 ? 'grupo' : 'pareja';
   state.names = {};
   state.jokes = null;
+  state.dates = {};
   state.phraseAsked = false;
   state.paid = false;
   state.orderId = null;
@@ -152,6 +154,19 @@ function buildSetup() {
       save();
     };
   }
+  // Fechas especiales (opcional, solo día y mes): con ellas se escoge su piedra.
+  // El aniversario solo se pregunta a parejas.
+  state.dates ||= {};
+  const months = Array.from({ length: 12 }, (_, i) => new Date(2026, i, 1).toLocaleDateString(state.lang === 'en' ? 'en-US' : 'es-CO', { month: 'long' }));
+  const fill = (dSel, mSel, dk, mk) => {
+    $(dSel).innerHTML = `<option value="">${t().day}</option>` + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${state.dates[dk] === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('');
+    $(mSel).innerHTML = `<option value="">${t().month}</option>` + months.map((m, i) => `<option value="${i + 1}"${state.dates[mk] === i + 1 ? ' selected' : ''}>${m}</option>`).join('');
+    $(dSel).onchange = () => ((state.dates[dk] = +$(dSel).value || null), save());
+    $(mSel).onchange = () => ((state.dates[mk] = +$(mSel).value || null), save());
+  };
+  fill('#birthD', '#birthM', 'bd', 'bm');
+  fill('#annivD', '#annivM', 'ad', 'am');
+  $('#annivRow').hidden = state.rel !== 'pareja';
   // Empieza vacío: no se sugieren palabras (contar palabras no reconoce una broma
   // y puede sacar marcas o nombres de otras personas).
   const jokes = state.jokes || [];
@@ -187,7 +202,16 @@ function slides({ animate }) {
     names: state.names,
     year: 2026,
     animate,
+    stone: stoneNow(),
   });
+}
+/** La piedra: aniversario (pareja) > cumpleaños de su persona favorita > mes en que empezaron. */
+function stoneNow() {
+  const st = pickStone({ rel: state.rel, dates: state.dates || {}, firstDate: state.stats?.firstMessage?.date });
+  if (!st) return null;
+  // Foto real de MAVA (anillo, opción 1 de cada mes).
+  const mm = String(st.month).padStart(2, '0');
+  return { ...st, photo: new URL(`../../assets/joyas/anillos/${mm}-1.jpg`, import.meta.url).href };
 }
 
 // ---------- reproductor ----------
@@ -642,7 +666,7 @@ $('#again').onclick = () => {
   photosShown = false;
   ready = null;
   $('#dlReady').hidden = true;
-  Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, names: {}, phraseAsked: false });
+  Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, dates: {}, names: {}, phraseAsked: false });
   go('upload');
 };
 

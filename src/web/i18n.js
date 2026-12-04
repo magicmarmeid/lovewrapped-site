@@ -7,6 +7,14 @@ export const UI = {
   es: {
     langName: 'English',
     privacy: 'Tu chat nunca sale de tu celular',
+    safeTitle: '¿Cómo cuidamos tu chat?',
+    safeList:
+      '<li><b>Se lee en tu celular.</b> Tu teléfono cuenta los mensajes y crea tus historias y tu libro. El chat no se sube a ningún lado.</li>' +
+      '<li><b>Nadie lo lee.</b> Ni nosotros ni nadie más: nunca nos llega.</li>' +
+      '<li><b>No lo guardamos.</b> Solo guardamos tu correo y el estado de tu pago. Tus fotos también se quedan en tu celular.</li>' +
+      '<li><b>La carta con IA</b> recibe solo números (como cuántos mensajes tienen) y unas pocas frases cortas que más se repiten, nunca el chat completo.</li>',
+    safeAirplane: '✈️ <b>Pruébalo:</b> abre esta página, pon tu celular en modo avión y sube tu chat. ¡Igual funciona! Eso demuestra que tu chat no viaja por internet.',
+    safeMore: 'Detalles en nuestra <a href="privacidad.html">política de privacidad</a>.',
     privacyLong:
       'Todo pasa dentro de tu propio teléfono. Tu conversación nunca se sube ni se guarda, y nadie la ve: ni nosotros.',
     heroKicker: 'Navidad 2026',
@@ -117,6 +125,14 @@ export const UI = {
   en: {
     langName: 'Español',
     privacy: 'Your chat never leaves your phone',
+    safeTitle: 'How do we protect your chat?',
+    safeList:
+      '<li><b>It is read on your phone.</b> Your phone counts the messages and creates your stories and book. The chat is never uploaded.</li>' +
+      '<li><b>Nobody reads it.</b> Not us, not anyone: it never reaches us.</li>' +
+      '<li><b>We don\'t keep it.</b> We only keep your email and payment status. Your photos stay on your phone too.</li>' +
+      '<li><b>The AI letter</b> only gets numbers (like how many messages you have) and a few short phrases you repeat most, never the full chat.</li>',
+    safeAirplane: '✈️ <b>Try it:</b> open this page, turn on airplane mode and upload your chat. It still works! That proves your chat never travels over the internet.',
+    safeMore: 'Details in our <a href="privacidad.html">privacy policy</a>.',
     privacyLong: 'Everything happens inside your own phone. Your conversation is never uploaded or stored, and nobody sees it: not even us.',
     heroKicker: 'Christmas 2026',
     heroTitle: 'Your story, wrapped as a gift',

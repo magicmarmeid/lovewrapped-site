@@ -183,3 +183,10 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .dl-ready{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}
 .dl-ready .ready-title{font-weight:600;margin:0}
 #downloads .dl-ready .btn:not(.gold){color:var(--cream);border-color:rgba(255,255,255,.5)}
+
+/* ¿Cómo cuidamos tu chat? */
+.how-safe{text-align:left;margin-top:18px;border-top:1px solid rgba(64,64,127,.12);padding-top:16px}
+.how-safe h3{font-weight:600;font-size:1.05rem;margin:0 0 8px;color:var(--indigo);text-align:center}
+.how-safe ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px;font-size:.93rem;line-height:1.5}
+.how-safe .airplane{margin-top:14px;background:#FFFBF3;border:1px solid rgba(201,162,90,.45);border-radius:14px;padding:12px 14px;font-size:.93rem}
+.how-safe .small{margin-top:10px;text-align:center}

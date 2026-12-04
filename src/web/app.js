@@ -551,22 +551,29 @@ function busy(on, msg = '') {
 const fileBase = () => (state.lang === 'en' ? 'love-wrapped' : 'love-wrapped');
 
 // ---------- fotos para el libro (solo en este navegador) ----------
+const thumbHtml = (p, url) =>
+  `<div class="thumb" data-at="${p.at}"><img src="${url}" alt="" decoding="async"><button type="button" data-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(t().photosRemove)}">×</button></div>`;
+function wireThumb(el) {
+  el.querySelector('button').onclick = async (e) => {
+    await removePhoto(e.currentTarget.dataset.id);
+    showPhotos();
+  };
+}
+function photoControls(n, msg = '') {
+  $('#photosAddText').textContent = n ? t().photosMore(n, MAX_PHOTOS) : t().photosAdd;
+  $('#photosAdd').hidden = n >= MAX_PHOTOS;
+  $('#photoInput').disabled = n >= MAX_PHOTOS;
+  $('#photosStatus').className = 'status';
+  $('#photosStatus').textContent = msg || (n ? t().photosCount(n, MAX_PHOTOS) : '');
+}
 async function showPhotos(msg = '') {
   const photos = await loadPhotos();
   photoUrls.forEach((u) => URL.revokeObjectURL(u));
-  photoUrls = photos.map((p) => URL.createObjectURL(p.blob));
-  $('#thumbs').innerHTML = photos
-    .map((p, i) => `<div class="thumb"><img src="${photoUrls[i]}" alt=""><button type="button" data-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(t().photosRemove)}">×</button></div>`)
-    .join('');
-  $('#thumbs').querySelectorAll('button').forEach((b) => (b.onclick = async () => {
-    await removePhoto(b.dataset.id);
-    showPhotos();
-  }));
-  $('#photosAddText').textContent = photos.length ? t().photosMore(photos.length, MAX_PHOTOS) : t().photosAdd;
-  $('#photosAdd').hidden = photos.length >= MAX_PHOTOS;
-  $('#photoInput').disabled = photos.length >= MAX_PHOTOS;
-  $('#photosStatus').className = 'status';
-  $('#photosStatus').textContent = msg || (photos.length ? t().photosCount(photos.length, MAX_PHOTOS) : '');
+  // La miniatura (pequeña) si existe; las fotos guardadas antes no la tienen.
+  photoUrls = photos.map((p) => URL.createObjectURL(p.thumb || p.blob));
+  $('#thumbs').innerHTML = photos.map((p, i) => thumbHtml(p, photoUrls[i])).join('');
+  $('#thumbs').querySelectorAll('.thumb').forEach(wireThumb);
+  photoControls(photos.length, msg);
 }
 $('#photoInput').onchange = async (e) => {
   const files = [...e.target.files];
@@ -575,18 +582,25 @@ $('#photoInput').onchange = async (e) => {
   $('#photosStatus').innerHTML = `<span class="spinner"></span>${t().photosWorking}`;
   $('#photoInput').disabled = true;
   const before = (await loadPhotos()).length;
-  // Cada foto aparece apenas está lista, con el avance ("foto 3 de 20").
-  const r = await addPhotos(files, before, async (done, total) => {
-    await showPhotos();
-    if (done < total) {
-      $('#photosStatus').innerHTML = `<span class="spinner"></span>${t().photosProgress(done + 1, total)}`;
-      $('#photoInput').disabled = true;
+  // Cada foto aparece apenas está lista (solo se agrega la nueva, no se redibujan todas).
+  const r = await addPhotos(files, before, (photo, done, total) => {
+    if (photo) {
+      const url = URL.createObjectURL(photo.thumb || photo.blob);
+      photoUrls.push(url);
+      const holder = document.createElement('div');
+      holder.innerHTML = thumbHtml(photo, url);
+      const el = holder.firstElementChild;
+      wireThumb(el);
+      // En orden de selección aunque se procesen de a 2.
+      const after = [...$('#thumbs').children].find((x) => +x.dataset.at > photo.at);
+      $('#thumbs').insertBefore(el, after || null);
     }
+    if (done < total) $('#photosStatus').innerHTML = `<span class="spinner"></span>${t().photosProgress(done + 1, total)}`;
   });
   const notes = [];
   if (r.skipped) notes.push(t().photosSkipped(r.skipped));
   if (r.full) notes.push(t().photosFull(MAX_PHOTOS));
-  await showPhotos(notes.join(' '));
+  photoControls($('#thumbs').children.length, notes.join(' '));
 };
 
 

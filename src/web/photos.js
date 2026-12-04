@@ -73,7 +73,13 @@ async function decode(file) {
 
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
-/** Achica una foto a JPEG. Devuelve null si no se puede leer o se demora demasiado. */
+const THUMB = 240; // miniatura para la pantalla (mucho más liviana que la foto)
+const toJpeg = (c, q) => withTimeout(new Promise((r) => c.toBlob(r, 'image/jpeg', q)), PER_PHOTO_MS);
+
+/**
+ * Achica una foto a JPEG y saca su miniatura del mismo dibujo.
+ * Devuelve { blob, thumb } o null si no se puede leer o se demora demasiado.
+ */
 async function shrink(file) {
   let pic;
   try {
@@ -85,9 +91,16 @@ async function shrink(file) {
     const ctx = c.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(pic.src, 0, 0, c.width, c.height);
-    const blob = await withTimeout(new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85)), PER_PHOTO_MS);
-    c.width = c.height = 0; // liberar memoria (importante en iPhone)
-    return blob;
+    pic.done();
+    pic = null; // soltar la foto original cuanto antes (memoria del iPhone)
+    // Miniatura cuadrada (recorte centrado), a partir de la foto ya achicada.
+    const side = Math.min(c.width, c.height);
+    const tc = document.createElement('canvas');
+    tc.width = tc.height = THUMB;
+    tc.getContext('2d').drawImage(c, (c.width - side) / 2, (c.height - side) / 2, side, side, 0, 0, THUMB, THUMB);
+    const [blob, thumb] = await Promise.all([toJpeg(c, 0.85), toJpeg(tc, 0.8)]);
+    c.width = c.height = tc.width = tc.height = 0; // liberar memoria (importante en iPhone)
+    return blob ? { blob, thumb } : null;
   } catch {
     return null; // p. ej. HEIC en un navegador que no lo entiende
   } finally {
@@ -96,30 +109,38 @@ async function shrink(file) {
 }
 
 /**
- * Agrega fotos hasta llegar a 20, una por una. Después de cada foto llama a
- * onEach(hechas, total) para que la pantalla la muestre de inmediato.
- * Devuelve { added, skipped, full }.
+ * Agrega fotos hasta llegar a 20, de a 2 al tiempo (más es arriesgado por la
+ * memoria del iPhone). Cada foto lista se le pasa a onEach(foto, hechas, total)
+ * para que la pantalla la agregue de inmediato. Devuelve { added, skipped, full }.
  */
+const AT_ONCE = 2;
 export async function addPhotos(files, current, onEach = () => {}) {
   let added = 0;
   let skipped = 0;
+  let done = 0;
   const room = MAX_PHOTOS - current;
   const take = files.slice(0, Math.max(0, room));
-  for (let i = 0; i < take.length; i++) {
-    const f = take[i];
-    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) {
-      skipped++;
-    } else {
-      const blob = await shrink(f);
-      if (!blob) skipped++;
-      else {
-        const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-        await tx('readwrite', (s) => s.put({ id, blob, at: Date.now() + i }));
-        added++;
+  const base = Date.now();
+  let next = 0;
+  const worker = async () => {
+    while (next < take.length) {
+      const i = next++;
+      const f = take[i];
+      let photo = null;
+      if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) {
+        const r = await shrink(f);
+        if (r) {
+          photo = { id: `${base.toString(36)}-${i}-${Math.random().toString(36).slice(2, 6)}`, blob: r.blob, thumb: r.thumb, at: base + i };
+          await tx('readwrite', (s) => s.put(photo));
+          added++;
+        }
       }
+      if (!photo) skipped++;
+      done++;
+      await onEach(photo, done, take.length);
     }
-    await onEach(i + 1, take.length);
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, take.length) }, worker));
   return { added, skipped, full: files.length > take.length };
 }
 

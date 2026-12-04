@@ -9,7 +9,7 @@ import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls
 import { shortNames, formatters, copy } from '../render/copy.js';
 import { UI } from './i18n.js';
 import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js';
-import { createOrder, confirmOrder, checkCode, mountBoldButton, pickPhrases } from './pay.js';
+import { createOrder, confirmOrder, checkCode, mountBoldButton, pickPhrases, recoverOrder } from './pay.js';
 
 const $ = (s) => document.querySelector(s);
 const FONT_BASE = new URL('../../assets/fonts', import.meta.url).href;
@@ -113,7 +113,17 @@ async function handleFile(file) {
   }
   st.textContent = '';
   // Del chat solo se quedan las estadísticas; el texto completo se descarta aquí.
+  // Si es el mismo chat que ya habían pagado, se conserva todo (no se pierde la compra).
+  const key = (s) => (s?.participants || []).slice().sort().join('|');
+  const same = state.paid && state.stats && key(state.stats) === key(r.stats);
   state.stats = r.stats;
+  if (same) {
+    save();
+    buildSetup();
+    go('story');
+    showStory(0);
+    return;
+  }
   state.rel = r.stats.participants.length > 2 ? 'grupo' : 'pareja';
   state.names = {};
   state.jokes = null;
@@ -303,6 +313,9 @@ $('#codeBtn').onclick = async () => {
   try {
     const c = await checkCode(code);
     if (!c.valid) {
+      // ¿Ya lo usó con este mismo correo? Entonces se recupera su compra.
+      const r = await recoverOrder({ email: $('#email').value.trim(), code });
+      if (r?.orderId) return recovered(r.orderId);
       st.className = 'status error';
       st.textContent = t().codeBad;
       return;
@@ -319,6 +332,38 @@ $('#codeBtn').onclick = async () => {
   }
 };
 $('#code').onkeydown = (e) => e.key === 'Enter' && $('#codeBtn').click();
+
+// Recuperar una compra (se borró lo guardado en el celular): solo con el correo.
+$('#recoverBtn').onclick = async () => {
+  const email = $('#email').value.trim();
+  const st = $('#payStatus');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    st.className = 'status error';
+    st.textContent = t().invalidEmail;
+    $('#email').focus();
+    return;
+  }
+  $('#recoverBtn').disabled = true;
+  st.className = 'status';
+  st.innerHTML = '<span class="spinner"></span>';
+  try {
+    const r = await recoverOrder({ email });
+    if (r?.orderId) return recovered(r.orderId);
+    st.className = 'status error';
+    st.textContent = t().recoverNone;
+  } catch {
+    st.className = 'status error';
+    st.textContent = t().genericError;
+  } finally {
+    $('#recoverBtn').disabled = false;
+  }
+};
+function recovered(orderId) {
+  const st = $('#payStatus');
+  st.className = 'status';
+  st.textContent = t().recoverOk;
+  onPaid(orderId);
+}
 
 /** Correo válido y casilla de aceptación marcada. */
 function formReady() {

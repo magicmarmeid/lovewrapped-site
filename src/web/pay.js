@@ -30,6 +30,20 @@ export async function checkCode(code) {
 }
 
 /**
+ * Recupera una compra ya pagada con ese correo (y código, si lo da).
+ * Devuelve { free: true, recovered: true, orderId } o null si no hay.
+ */
+export async function recoverOrder({ email, code }) {
+  if (DEMO_PAYMENTS) return null;
+  try {
+    return await call('create-order', { email, code: code || undefined, recover: true });
+  } catch (e) {
+    if (e.code === 'not_found') return null;
+    throw e;
+  }
+}
+
+/**
  * Crea la orden. Devuelve:
  *   { free: true, orderId }                         (código de regalo 100%)
  *   { orderId, amount, currency, signature, apiKey, description, testMode }

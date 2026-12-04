@@ -289,10 +289,19 @@ export function renderBook(stats, opts = {}) {
       rest = rest.slice(1);
     }
     for (let i = 0; i < rest.length; i += 2) groups.push(rest.slice(i, i + 2));
-    const pol = (src, { w, left, top, rot, tape }) => `<div style="position:absolute;left:${left}mm;top:${top}mm;width:${w}mm;padding:${(w * 0.055).toFixed(1)}mm ${(w * 0.055).toFixed(1)}mm ${(w * 0.17).toFixed(1)}mm;background:#fff;transform:rotate(${rot}deg);box-shadow:0 2.5mm 6mm rgba(28,28,69,.18),0 .4mm 1.2mm rgba(28,28,69,.12)">
-        <img src="${src}" alt="" style="display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#EDE7F3">
+    // Las medidas van también en data-* para que el dibujo del PDF pinte la foto
+    // directamente (Safari en iPhone no dibuja fotos dentro de la página).
+    const pol = (src, { w, left, top, rot, tape }) => {
+      const p = +(w * 0.055).toFixed(1);
+      const pb = +(w * 0.17).toFixed(1);
+      const s = +(w - 2 * p).toFixed(2);
+      const cx = left + w / 2;
+      const cy = top + (p + s + pb) / 2;
+      return `<div style="position:absolute;left:${left}mm;top:${top}mm;width:${w}mm;padding:${p}mm ${p}mm ${pb}mm;background:#fff;transform:rotate(${rot}deg);box-shadow:0 2.5mm 6mm rgba(28,28,69,.18),0 .4mm 1.2mm rgba(28,28,69,.12)">
+        <img src="${src}" alt="" data-photo data-x="${left + p}" data-y="${top + p}" data-s="${s}" data-cx="${cx}" data-cy="${cy}" data-rot="${rot}" style="display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#EDE7F3">
         <div style="position:absolute;left:50%;top:-3mm;width:${(w * 0.3).toFixed(1)}mm;height:7mm;margin-left:-${(w * 0.15).toFixed(1)}mm;background:${tape};transform:rotate(${rot > 0 ? -5 : 4}deg)"></div>
       </div>`;
+    };
     const tapes = ['rgba(142,27,53,.80)', 'rgba(201,168,92,.82)'];
     // Coordenadas en mm sobre la página de 200 mm (con sangrado se corre 3 mm).
     const off = print ? BLEED_MM : 0;

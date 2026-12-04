@@ -415,14 +415,13 @@ function watchPayment(orderId) {
   const id = Symbol();
   watching = id;
   const tick = async () => {
-    if (watching !== id || !$('#pay').classList.contains('on') || Date.now() - started > 20 * 60e3) return;
+    if (watching !== id || state.paid || Date.now() - started > 20 * 60e3) return;
     try {
       const r = await confirmOrder(orderId);
       if (watching !== id) return;
       if (r.status === 'paid') {
         watching = null;
-        document.querySelectorAll('iframe[src*="bold.co"]').forEach((f) => f.closest('div[style]')?.remove?.());
-        onPaid(orderId);
+        paidNow(orderId);
         return;
       }
     } catch {
@@ -432,6 +431,34 @@ function watchPayment(orderId) {
   };
   setTimeout(tick, 6000);
 }
+
+function paidNow(orderId) {
+  if (state.paid) return;
+  document.querySelectorAll('iframe[src*="bold.co"]').forEach((f) => f.closest('div[style]')?.remove?.());
+  onPaid(orderId);
+}
+
+/**
+ * Si quedó un pedido sin confirmar (p. ej. pagó en otra pestaña o en la app del
+ * banco y Bold no la devolvió), se revisa al volver a esta pestaña o al abrir la
+ * página otra vez, y si ya está pagado sigue directo a sus historias.
+ */
+let checkingPending = false;
+async function checkPending() {
+  if (state.paid || !state.orderId || !state.stats || checkingPending) return;
+  checkingPending = true;
+  try {
+    const r = await confirmOrder(state.orderId);
+    if (r.status === 'paid') paidNow(state.orderId);
+  } catch {
+    /* sin conexión: se intenta la próxima vez */
+  } finally {
+    checkingPending = false;
+  }
+}
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checkPending());
+addEventListener('pageshow', () => checkPending());
+addEventListener('focus', () => checkPending());
 
 /** Al volver de Bold: ?bold-order-id=…&bold-tx-status=… */
 async function handleReturn(params) {
@@ -459,7 +486,7 @@ async function handleReturn(params) {
       r = { status: 'unknown' };
     }
     if (r.status === 'paid') {
-      onPaid(orderId);
+      paidNow(orderId);
       return;
     }
     if (r.status === 'rejected') break;
@@ -472,50 +499,11 @@ async function handleReturn(params) {
 }
 
 // ---------- descargas (todo se genera aquí, en el celular) ----------
-async function shareOrDownload(files) {
-  if (navigator.canShare && navigator.canShare({ files })) {
-    try {
-      await navigator.share({ files });
-      return;
-    } catch (e) {
-      if (e.name === 'AbortError') return;
-    }
-  }
-  for (const f of files) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(f);
-    a.download = f.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    await new Promise((r) => setTimeout(r, 350));
-  }
-}
 function busy(on, msg = '') {
   for (const b of $('#downloads').querySelectorAll('button')) b.disabled = on;
   $('#dlStatus').innerHTML = on ? `<span class="spinner"></span>${msg}` : msg;
 }
 const fileBase = () => (state.lang === 'en' ? 'love-wrapped' : 'love-wrapped');
-
-$('#dlSlides').onclick = async () => {
-  if (!state.paid) return;
-  const { slideToPng } = await import('./raster.js');
-  const list = slides({ animate: false });
-  const files = [];
-  try {
-    for (let i = 0; i < list.length; i++) {
-      busy(true, t().preparing(i + 1, list.length));
-      const png = await slideToPng(list[i].html, { baseUrl: location.href });
-      files.push(new File([png], `${fileBase()}-${String(i + 1).padStart(2, '0')}.png`, { type: 'image/png' }));
-    }
-    busy(false);
-    await shareOrDownload(files);
-  } catch (e) {
-    console.error(e);
-    busy(false, t().genericError);
-  }
-};
 
 // ---------- fotos para el libro (solo en este navegador) ----------
 async function showPhotos(msg = '') {
@@ -564,37 +552,128 @@ function fallbackLetter() {
   return copy(state.lang).letterFallback(s.participants.map((p) => nm[p]), f.years(s.period.spanDays), f.num(s.totals.messages), f.date(s.firstMessage?.date));
 }
 
-async function makeBook(print) {
-  if (!state.paid) return;
+// ---------- guardar: historias + libro, y libro para imprenta ----------
+// Se prepara todo primero (puede tardar) y luego se guarda con un toque nuevo:
+// el iPhone solo deja compartir/guardar si el toque es reciente. Así se guardan
+// las historias todas de una vez en Fotos, no una por una.
+let ready = null; // { stories: [File], book: File|null, print: File|null }
+
+function canShareFiles(files) {
+  try {
+    return !!(navigator.canShare && navigator.canShare({ files }));
+  } catch {
+    return false;
+  }
+}
+
+async function buildStories(onStep) {
+  const { slideToPng } = await import('./raster.js');
+  const list = slides({ animate: false });
+  const files = [];
+  for (let i = 0; i < list.length; i++) {
+    onStep(t().preparingStory(i + 1, list.length));
+    const png = await slideToPng(list[i].html, { baseUrl: location.href });
+    files.push(new File([png], `${fileBase()}-${String(i + 1).padStart(2, '0')}.png`, { type: 'image/png' }));
+  }
+  return files;
+}
+
+async function buildBook(print, onStep) {
   const [{ bookToJpegs }, { jpegsToPdf }] = await Promise.all([import('./raster.js'), import('./pdf.js')]);
-  busy(true, '…');
   const photos = await toDataUrls(await loadPhotos()).catch(() => []);
   const html = renderBook(statsForRender(), { lang: state.lang, relationship: state.rel, fontBase: FONT_BASE, names: state.names, print, letter: state.letter || fallbackLetter(), photos });
   const pageMm = TRIM_MM + (print ? BLEED_MM * 2 : 0);
+  const jpegs = await bookToJpegs(html, {
+    pageMm,
+    dpi: print ? 300 : 150,
+    quality: print ? 0.92 : 0.85,
+    baseUrl: location.href,
+    onProgress: (x, y) => onStep(t().preparingPage(x, y)),
+  });
+  onStep('…');
+  const pdf = await jpegsToPdf(jpegs, { pageMm, bleedMm: print ? BLEED_MM : 0, title: 'Love Wrapped by MAVA' });
+  const name = `${fileBase()}-${print ? (state.lang === 'en' ? 'print' : 'imprenta') : state.lang === 'en' ? 'book' : 'libro'}.pdf`;
+  return new File([pdf], name, { type: 'application/pdf' });
+}
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+async function share(files) {
   try {
-    const jpegs = await bookToJpegs(html, {
-      pageMm,
-      dpi: print ? 300 : 150,
-      quality: print ? 0.92 : 0.85,
-      baseUrl: location.href,
-      onProgress: (a, b) => busy(true, t().preparing(a, b)),
-    });
-    busy(true, '…');
-    const pdf = await jpegsToPdf(jpegs, { pageMm, bleedMm: print ? BLEED_MM : 0, title: 'Love Wrapped by MAVA' });
+    await navigator.share({ files });
+    return true;
+  } catch (e) {
+    if (e.name === 'AbortError') return true; // la persona cerró el menú
+    return false;
+  }
+}
+
+/** Muestra los botones para guardar lo que ya está listo (en celular). */
+function showReady() {
+  const box = $('#dlReady');
+  const items = [];
+  if (ready.stories?.length) items.push(['stories', t().saveStories(ready.stories.length)]);
+  if (ready.book) items.push(['book', t().saveBook]);
+  if (ready.print) items.push(['print', t().savePrint]);
+  box.innerHTML = `<p class="ready-title">${escapeHtml(t().readyTitle)}</p>` + items.map(([k, label]) => `<button class="btn gold" type="button" data-save="${k}">${escapeHtml(label)}</button>`).join('');
+  box.hidden = false;
+  box.querySelectorAll('[data-save]').forEach((b) => (b.onclick = async () => {
+    const k = b.dataset.save;
+    const files = k === 'stories' ? ready.stories : [ready[k]];
+    const ok = await share(files);
+    if (!ok) files.forEach((f) => download(f, f.name)); // si el celular no deja compartir
+    b.classList.remove('gold');
+    b.textContent = `✓ ${b.textContent.replace(/^✓ /, '')}`;
+  }));
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function prepareAndSave(kind) {
+  if (!state.paid) return;
+  $('#dlReady').hidden = true;
+  try {
+    ready = { stories: null, book: null, print: null };
+    const step = (msg) => busy(true, msg);
+    if (kind === 'all') {
+      ready.stories = await buildStories(step);
+      ready.book = await buildBook(false, step);
+    } else {
+      ready.print = await buildBook(true, step);
+    }
     busy(false);
-    const name = `${fileBase()}-${print ? (state.lang === 'en' ? 'print' : 'imprenta') : state.lang === 'en' ? 'book' : 'libro'}.pdf`;
-    await shareOrDownload([new File([pdf], name, { type: 'application/pdf' })]);
+    const files = [...(ready.stories || []), ready.book, ready.print].filter(Boolean);
+    const phone = matchMedia('(pointer: coarse)').matches;
+    if (phone && canShareFiles(files)) {
+      showReady(); // celular: un toque para las historias y otro para el PDF
+    } else if (files.length > 1) {
+      // Computador: un solo .zip con todo.
+      const { makeZip } = await import('./zipwrite.js');
+      download(await makeZip(files), `${fileBase()}.zip`);
+      $('#dlStatus').textContent = t().savedZip;
+    } else {
+      download(files[0], files[0].name);
+    }
   } catch (e) {
     console.error(e);
     busy(false, t().genericError);
   }
 }
-$('#dlScreen').onclick = () => makeBook(false);
-$('#dlPrint').onclick = () => makeBook(true);
+$('#dlAll').onclick = () => prepareAndSave('all');
+$('#dlPrint').onclick = () => prepareAndSave('print');
 $('#again').onclick = () => {
   localStorage.removeItem(STORE);
   clearPhotos();
   photosShown = false;
+  ready = null;
+  $('#dlReady').hidden = true;
   Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, names: {}, letter: null, letterLeft: null });
   go('upload');
 };
@@ -611,5 +690,7 @@ if (params.has('bold-order-id')) {
     go('story');
     showStory(0);
     requestLetter();
+  } else {
+    checkPending();
   }
 }

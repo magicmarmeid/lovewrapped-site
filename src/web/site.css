@@ -178,3 +178,8 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .thumb button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(28,28,69,.75);color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer}
 #downloads .photos-box .btn{color:var(--indigo);border:1.5px solid var(--indigo);background:transparent;cursor:pointer}
 #downloads .photos-box .status{color:var(--ink);margin-top:6px}
+
+/* Listo para guardar (celular) */
+.dl-ready{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:6px}
+.dl-ready .ready-title{font-weight:600;margin:0}
+#downloads .dl-ready .btn:not(.gold){color:var(--cream);border-color:rgba(255,255,255,.5)}

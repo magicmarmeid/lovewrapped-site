@@ -35,7 +35,7 @@ async function tx(mode, fn) {
 export async function loadPhotos() {
   try {
     const all = await tx('readonly', (s) => s.getAll());
-    return (all || []).sort((a, b) => a.at - b.at);
+    return (all || []).sort((a, b) => a.at - b.at).slice(0, MAX_PHOTOS);
   } catch {
     return [];
   }

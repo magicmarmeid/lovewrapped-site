@@ -61,7 +61,7 @@ function svgFor(css, node, w, h) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${xs.serializeToString(holder)}</foreignObject></svg>`;
 }
 
-async function draw(svg, w, h, scale, type, quality) {
+async function draw(svg, w, h, scale, type, quality, paint) {
   const img = new Image();
   img.decoding = 'sync';
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -76,6 +76,7 @@ async function draw(svg, w, h, scale, type, quality) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     if (i === 0) await new Promise((r) => setTimeout(r, 120));
   }
+  if (paint) await paint(ctx, scale);
   const blob = await new Promise((res) => canvas.toBlob(res, type, quality));
   canvas.width = canvas.height = 0; // liberar memoria (importante en iPhone)
   return blob;
@@ -98,8 +99,36 @@ export async function bookToJpegs(html, { pageMm, dpi = 150, quality = 0.9, base
   const scale = dpi / 96;
   const pages = [...doc.querySelectorAll('section.pg')];
   const out = [];
+  const pxPerMm = 96 / 25.4;
   for (let i = 0; i < pages.length; i++) {
-    out.push(await draw(svgFor(css, pages[i], px, px), px, px, scale, 'image/jpeg', quality));
+    // Fotos: se quitan de la página y se pintan encima, ya en el canvas.
+    const shots = [...pages[i].querySelectorAll('img[data-photo]')].map((img) => {
+      const d = img.dataset;
+      const shot = { src: img.getAttribute('src'), x: +d.x, y: +d.y, s: +d.s, cx: +d.cx, cy: +d.cy, rot: +d.rot };
+      img.removeAttribute('src');
+      return shot;
+    });
+    const paint = shots.length
+      ? async (ctx, scale) => {
+          for (const sh of shots) {
+            const im = new Image();
+            im.src = sh.src;
+            await im.decode().catch(() => new Promise((res) => (im.onload = im.onerror = res)));
+            if (!im.naturalWidth) continue;
+            const k = pxPerMm * scale;
+            // "object-fit: cover": recorte cuadrado centrado.
+            const side = Math.min(im.naturalWidth, im.naturalHeight);
+            const sx = (im.naturalWidth - side) / 2;
+            const sy = (im.naturalHeight - side) / 2;
+            ctx.save();
+            ctx.translate(sh.cx * k, sh.cy * k);
+            ctx.rotate((sh.rot * Math.PI) / 180);
+            ctx.drawImage(im, sx, sy, side, side, (sh.x - sh.cx) * k, (sh.y - sh.cy) * k, sh.s * k, sh.s * k);
+            ctx.restore();
+          }
+        }
+      : null;
+    out.push(await draw(svgFor(css, pages[i], px, px), px, px, scale, 'image/jpeg', quality, paint));
     onProgress?.(i + 1, pages.length);
   }
   return out;

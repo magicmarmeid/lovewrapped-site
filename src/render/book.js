@@ -204,6 +204,7 @@ export function renderBook(stats, opts = {}) {
       <div style="margin:14mm 0">${star(22, PALETTE.gold)}</div>
       <div class="kicker">${esc(t.streakTitle)}</div>
       <div class="big" style="margin-top:4mm">${f.num(stats.longestStreak.days)}</div>
+      <div class="kicker" style="margin-top:2mm;color:var(--gold2)">${esc(t.streakDays)}</div>
       <div class="serif it" style="font-size:15pt;margin-top:3mm;color:var(--lilac)">${esc(t.streakRange(f.date(stats.longestStreak.start), f.date(stats.longestStreak.end)))}</div>
     </div>${folio()}</section>`);
 

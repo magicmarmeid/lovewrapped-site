@@ -14,7 +14,7 @@ export const UI = {
       '<li><b>Nadie lo lee.</b> Ni nosotros ni nadie más: nunca nos llega.</li>' +
       '<li><b>No lo guardamos.</b> Solo guardamos tu correo y el estado de tu pago. Tus fotos también se quedan en tu celular.</li>',
     safeAirplane: '✈️ <b>Pruébalo:</b> abre esta página, pon tu celular en modo avión y sube tu chat. ¡Igual funciona! Eso demuestra que tu chat no viaja por internet.',
-    safeMore: 'Detalles en nuestra <a href="privacidad.html">política de privacidad</a>, incluido el envío de unas pocas frases cortas de nuestro chat para escoger nuestra frase si no la escribo.',
+    safeMore: 'Detalles en nuestra <a href="privacidad.html">política de privacidad</a>.',
     privacyLong:
       'Todo pasa dentro de tu propio teléfono. Tu conversación nunca se sube ni se guarda, y nadie la ve: ni nosotros.',
     heroKicker: 'Navidad 2026',
@@ -122,7 +122,7 @@ export const UI = {
     privacyLink: 'Privacy',
     termsLink: 'Terms',
     printLink: 'How to print',
-    consent: 'I accept the <a href="terminos.html" target="_blank" rel="noopener">terms</a> and authorize the handling of my data under the <a href="privacidad.html" target="_blank" rel="noopener">privacy policy</a>, including sending a few short phrases from our chat to pick our phrase if I don’t write it.',
+    consent: 'I accept the <a href="terminos.html" target="_blank" rel="noopener">terms</a> and authorize the handling of my data under the <a href="privacidad.html" target="_blank" rel="noopener">privacy policy</a>.',
     consentNeeded: 'To continue, please accept the terms and the privacy policy.',
     privacyLink: 'Privacidad',
     termsLink: 'Términos',

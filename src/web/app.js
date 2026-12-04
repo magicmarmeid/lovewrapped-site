@@ -8,7 +8,7 @@ import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls
 import { shortNames, formatters, copy } from '../render/copy.js';
 import { UI } from './i18n.js';
 import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js';
-import { createOrder, confirmOrder, checkCode, mountBoldButton } from './pay.js';
+import { createOrder, confirmOrder, checkCode, mountBoldButton, pickPhrases } from './pay.js';
 
 const $ = (s) => document.querySelector(s);
 const FONT_BASE = new URL('../../assets/fonts', import.meta.url).href;
@@ -69,7 +69,7 @@ for (const b of document.querySelectorAll('.go-pay')) b.onclick = () => openPay(
 // ---------- guardar en el celular (sin el chat: solo las estadísticas) ----------
 function save() {
   if (!state.stats) return;
-  const data = { v: 1, at: Date.now(), lang: state.lang, stats: state.stats, rel: state.rel, names: state.names, jokes: state.jokes, paid: state.paid, orderId: state.orderId };
+  const data = { v: 1, at: Date.now(), lang: state.lang, stats: state.stats, rel: state.rel, names: state.names, jokes: state.jokes, paid: state.paid, orderId: state.orderId, phraseAsked: state.phraseAsked };
   try {
     localStorage.setItem(STORE, JSON.stringify(data));
   } catch {
@@ -80,7 +80,7 @@ function restore() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE) || 'null');
     if (!d || Date.now() - d.at > STORE_DAYS * 864e5) return false;
-    Object.assign(state, { stats: d.stats, rel: d.rel, names: d.names, jokes: d.jokes, paid: d.paid, orderId: d.orderId });
+    Object.assign(state, { stats: d.stats, rel: d.rel, names: d.names, jokes: d.jokes, paid: d.paid, orderId: d.orderId, phraseAsked: !!d.phraseAsked });
     return true;
   } catch {
     return false;
@@ -116,6 +116,7 @@ async function handleFile(file) {
   state.rel = r.stats.participants.length > 2 ? 'grupo' : 'pareja';
   state.names = {};
   state.jokes = null;
+  state.phraseAsked = false;
   state.paid = false;
   state.orderId = null;
   save();
@@ -353,6 +354,30 @@ function onPaid(orderId) {
   save();
   go('story');
   showStory(FREE_SLIDES);
+  choosePhrase();
+}
+
+/**
+ * Si dejaron vacío "lo que es solo de ustedes", la IA escoge su frase (una sola vez).
+ * Solo viajan los nombres y como máximo 30 mensajes cortos que más repiten.
+ */
+async function choosePhrase() {
+  const s = state.stats;
+  if (!state.paid || !state.orderId || !s || state.jokes?.length || state.phraseAsked) return;
+  const snippets = (s.insideJokes?.repeatedMessages || []).slice(0, 30).map((m) => ({ text: String(m.text).slice(0, 120), count: m.count }));
+  if (!snippets.length) return;
+  state.phraseAsked = true;
+  save();
+  try {
+    const nm = shortNames(s.participants, state.names);
+    const r = await pickPhrases({ orderId: state.orderId, lang: state.lang, rel: state.rel, people: s.participants.map((p) => nm[p]), snippets });
+    if (!state.jokes?.length && r.jokes?.length) {
+      state.jokes = r.jokes;
+      save();
+    }
+  } catch {
+    /* sin frase: esa historia simplemente no aparece */
+  }
 }
 
 /**
@@ -617,7 +642,7 @@ $('#again').onclick = () => {
   photosShown = false;
   ready = null;
   $('#dlReady').hidden = true;
-  Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, names: {} });
+  Object.assign(state, { stats: null, paid: false, orderId: null, jokes: null, names: {}, phraseAsked: false });
   go('upload');
 };
 
@@ -661,6 +686,7 @@ if (params.has('bold-order-id')) {
   if (state.paid) {
     go('story');
     showStory(0);
+    choosePhrase();
   } else {
     checkPending();
   }

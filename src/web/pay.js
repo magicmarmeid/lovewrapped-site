@@ -87,3 +87,12 @@ export function mountBoldButton(container, order, { redirectUrl, lang }) {
   lib.src = `${BOLD_LIBRARY}?t=${Date.now()}`;
   document.head.appendChild(lib);
 }
+
+/**
+ * Si no escribieron "lo que es solo de ustedes", la IA escoge hasta 2 frases.
+ * Solo viajan los nombres y como máximo 30 mensajes cortos. Devuelve { jokes }.
+ */
+export async function pickPhrases(payload) {
+  if (DEMO_PAYMENTS) return { jokes: [] };
+  return call('write-letter', { ...payload, mode: 'phrases' });
+}

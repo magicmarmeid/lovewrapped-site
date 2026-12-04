@@ -12,9 +12,10 @@ export const UI = {
     safeList:
       '<li><b>Se lee en tu celular.</b> Tu teléfono cuenta los mensajes y crea tus historias y tu libro. El chat no se sube a ningún lado.</li>' +
       '<li><b>Nadie lo lee.</b> Ni nosotros ni nadie más: nunca nos llega.</li>' +
-      '<li><b>No lo guardamos.</b> Solo guardamos tu correo y el estado de tu pago. Tus fotos también se quedan en tu celular.</li>',
+      '<li><b>No lo guardamos.</b> Solo guardamos tu correo y el estado de tu pago. Tus fotos también se quedan en tu celular.</li>' +
+      '<li><b>La frase que es solo de ustedes:</b> si no la escribes, una IA la escoge entre unas pocas frases cortas que más repiten. Nunca recibe el chat completo.</li>',
     safeAirplane: '✈️ <b>Pruébalo:</b> abre esta página, pon tu celular en modo avión y sube tu chat. ¡Igual funciona! Eso demuestra que tu chat no viaja por internet.',
-    safeMore: 'Detalles en nuestra <a href="privacidad.html">política de privacidad</a>.',
+    safeMore: 'Detalles en nuestra <a href="privacidad.html">política de privacidad</a>, incluido el envío de unas pocas frases cortas de nuestro chat para escoger nuestra frase si no la escribo.',
     privacyLong:
       'Todo pasa dentro de tu propio teléfono. Tu conversación nunca se sube ni se guarda, y nadie la ve: ni nosotros.',
     heroKicker: 'Navidad 2026',
@@ -51,8 +52,8 @@ export const UI = {
     rel: { pareja: 'Pareja', familia: 'Familia', amistad: 'Amistad', grupo: 'Grupo' },
     namesQuestion: '¿Cómo los llamamos?',
     voiceTip: '🎙️ Opcional: ¿quieren saber cuántas horas se han escuchado en notas de voz? Exporta el chat otra vez eligiendo “Adjuntar archivos” y súbelo aquí (tarda más). Si no, todo lo demás ya está listo.',
-    jokesQuestion: 'Su broma interna (opcional)',
-    jokesHint: '¿Hay una frase que solo ustedes entienden? Escríbela aquí. Si la dejas vacía, no pasa nada.',
+    jokesQuestion: 'Esto es solo de ustedes (opcional)',
+    jokesHint: '¿Una frase o un apodo que solo ustedes entienden? Escríbela aquí. Si la dejas vacía, al final escogemos con cuidado una frase que repiten mucho.',
     jokesPlaceholder: 'Ej.: modo koala',
     jokesPlaceholder2: 'Otra (opcional)',
     seePreview: 'Ver mis historias',
@@ -122,7 +123,7 @@ export const UI = {
     privacyLink: 'Privacy',
     termsLink: 'Terms',
     printLink: 'How to print',
-    consent: 'I accept the <a href="terminos.html" target="_blank" rel="noopener">terms</a> and authorize the handling of my data under the <a href="privacidad.html" target="_blank" rel="noopener">privacy policy</a>.',
+    consent: 'I accept the <a href="terminos.html" target="_blank" rel="noopener">terms</a> and authorize the handling of my data under the <a href="privacidad.html" target="_blank" rel="noopener">privacy policy</a>, including sending a few short phrases from our chat to pick our phrase if I don’t write it.',
     consentNeeded: 'To continue, please accept the terms and the privacy policy.',
     privacyLink: 'Privacidad',
     termsLink: 'Términos',
@@ -138,7 +139,8 @@ export const UI = {
     safeList:
       '<li><b>It is read on your phone.</b> Your phone counts the messages and creates your stories and book. The chat is never uploaded.</li>' +
       '<li><b>Nobody reads it.</b> Not us, not anyone: it never reaches us.</li>' +
-      '<li><b>We don\'t keep it.</b> We only keep your email and payment status. Your photos stay on your phone too.</li>',
+      '<li><b>We don\'t keep it.</b> We only keep your email and payment status. Your photos stay on your phone too.</li>' +
+      '<li><b>The phrase that’s only yours:</b> if you don’t write it, an AI picks it from a few short phrases you repeat most. It never gets the full chat.</li>',
     safeAirplane: '✈️ <b>Try it:</b> open this page, turn on airplane mode and upload your chat. It still works! That proves your chat never travels over the internet.',
     safeMore: 'Details in our <a href="privacidad.html">privacy policy</a>.',
     privacyLong: 'Everything happens inside your own phone. Your conversation is never uploaded or stored, and nobody sees it: not even us.',
@@ -174,8 +176,8 @@ export const UI = {
     rel: { pareja: 'Couple', familia: 'Family', amistad: 'Friends', grupo: 'Group' },
     namesQuestion: 'What should we call you?',
     voiceTip: '🎙️ Optional: want to know how many hours you’ve spent listening to each other? Export the chat again choosing “Attach Media” and upload it here (takes longer). Otherwise, everything else is ready.',
-    jokesQuestion: 'Your inside joke (optional)',
-    jokesHint: 'Is there a phrase only you two understand? Write it here. If you leave it empty, that’s fine.',
+    jokesQuestion: 'This is only yours (optional)',
+    jokesHint: 'A phrase or nickname only you understand? Write it here. If you leave it empty, at the end we carefully pick a phrase you repeat a lot.',
     jokesPlaceholder: 'E.g.: koala mode',
     jokesPlaceholder2: 'Another one (optional)',
     seePreview: 'See my stories',

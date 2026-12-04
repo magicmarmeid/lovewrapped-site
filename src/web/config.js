@@ -10,7 +10,7 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_UgqX96zUHnlKZ_LRklfeEA_Nbt0Ot3G
 export const PRICE = { cop: 9900, usd: 2.5 }; // el cobro real lo decide el servidor (secreto PRICE_COP)
 
 // Historias que se ven gratis antes de pagar.
-export const FREE_SLIDES = 3;
+export const FREE_SLIDES = 4;
 
 /** Sin Supabase configurado, en el computador se puede probar con un pago simulado. */
 export const DEMO_PAYMENTS =

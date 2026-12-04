@@ -540,8 +540,16 @@ $('#photoInput').onchange = async (e) => {
   e.target.value = '';
   if (!files.length) return;
   $('#photosStatus').innerHTML = `<span class="spinner"></span>${t().photosWorking}`;
+  $('#photoInput').disabled = true;
   const before = (await loadPhotos()).length;
-  const r = await addPhotos(files, before);
+  // Cada foto aparece apenas está lista, con el avance ("foto 3 de 20").
+  const r = await addPhotos(files, before, async (done, total) => {
+    await showPhotos();
+    if (done < total) {
+      $('#photosStatus').innerHTML = `<span class="spinner"></span>${t().photosProgress(done + 1, total)}`;
+      $('#photoInput').disabled = true;
+    }
+  });
   const notes = [];
   if (r.skipped) notes.push(t().photosSkipped(r.skipped));
   if (r.full) notes.push(t().photosFull(MAX_PHOTOS));

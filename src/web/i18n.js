@@ -12,8 +12,7 @@ export const UI = {
     safeList:
       '<li><b>Se lee en tu celular.</b> Tu teléfono cuenta los mensajes y crea tus historias y tu libro. El chat no se sube a ningún lado.</li>' +
       '<li><b>Nadie lo lee.</b> Ni nosotros ni nadie más: nunca nos llega.</li>' +
-      '<li><b>No lo guardamos.</b> Solo guardamos tu correo y el estado de tu pago. Tus fotos también se quedan en tu celular.</li>' +
-      '<li><b>La frase que es solo de ustedes:</b> si no la escribes, una IA la escoge entre unas pocas frases cortas que más repiten. Nunca recibe el chat completo.</li>',
+      '<li><b>No lo guardamos.</b> Solo guardamos tu correo y el estado de tu pago. Tus fotos también se quedan en tu celular.</li>',
     safeAirplane: '✈️ <b>Pruébalo:</b> abre esta página, pon tu celular en modo avión y sube tu chat. ¡Igual funciona! Eso demuestra que tu chat no viaja por internet.',
     safeMore: 'Detalles en nuestra <a href="privacidad.html">política de privacidad</a>, incluido el envío de unas pocas frases cortas de nuestro chat para escoger nuestra frase si no la escribo.',
     privacyLong:
@@ -139,8 +138,7 @@ export const UI = {
     safeList:
       '<li><b>It is read on your phone.</b> Your phone counts the messages and creates your stories and book. The chat is never uploaded.</li>' +
       '<li><b>Nobody reads it.</b> Not us, not anyone: it never reaches us.</li>' +
-      '<li><b>We don\'t keep it.</b> We only keep your email and payment status. Your photos stay on your phone too.</li>' +
-      '<li><b>The phrase that’s only yours:</b> if you don’t write it, an AI picks it from a few short phrases you repeat most. It never gets the full chat.</li>',
+      '<li><b>We don\'t keep it.</b> We only keep your email and payment status. Your photos stay on your phone too.</li>',
     safeAirplane: '✈️ <b>Try it:</b> open this page, turn on airplane mode and upload your chat. It still works! That proves your chat never travels over the internet.',
     safeMore: 'Details in our <a href="privacidad.html">privacy policy</a>.',
     privacyLong: 'Everything happens inside your own phone. Your conversation is never uploaded or stored, and nobody sees it: not even us.',

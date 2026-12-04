@@ -575,6 +575,12 @@ async function showPhotos(msg = '') {
   $('#thumbs').querySelectorAll('.thumb').forEach(wireThumb);
   photoControls(photos.length, msg);
 }
+// iPhone con iOS 17 o más lee fotos HEIC: pedirlas así evita que el iPhone
+// las convierta a JPG una por una antes de entregarlas (el "Preparando…").
+{
+  const m = /OS (\d+)_\d+(?:_\d+)? like Mac OS X/.exec(navigator.userAgent || '');
+  if (m && +m[1] >= 17) $('#photoInput').accept = 'image/*,image/heic,image/heif';
+}
 $('#photoInput').onchange = async (e) => {
   const files = [...e.target.files];
   e.target.value = '';

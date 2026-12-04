@@ -40,14 +40,19 @@ export function pickStone({ rel, dates = {}, firstDate } = {}) {
 
 /**
  * Qué joya mostrar (fotos de MAVA en assets/joyas/):
- * pareja y familia → cadena (de él para ella, hermanas, mamá: un anillo se puede malinterpretar);
- * amistad y grupo → anillo. Devuelve { kind: 'cadena'|'anillo', path } relativo a la raíz del sitio.
+ *  - familia (hermanas, mamá…) → siempre cadena (oro amarillo u oro blanco);
+ *  - pareja, amistad, grupo → cualquiera de las 5 del mes (3 anillos, 2 cadenas).
+ * seed (los nombres) hace que cada chat tenga su propia joya, y siempre la misma.
+ * Devuelve { kind: 'cadena'|'anillo', path } relativo a la raíz del sitio.
  */
-export function jewelFor(rel, month) {
+export function jewelFor(rel, month, seed = '') {
   const mm = String(month).padStart(2, '0');
-  return rel === 'pareja' || rel === 'familia'
-    ? { kind: 'cadena', path: `assets/joyas/cadenas/${mm}-amarillo.jpg` }
-    : { kind: 'anillo', path: `assets/joyas/anillos/${mm}-1.jpg` };
+  const cadenas = ['amarillo', 'blanco'].map((c) => ({ kind: 'cadena', path: `assets/joyas/cadenas/${mm}-${c}.jpg` }));
+  const anillos = [1, 2, 3].map((n) => ({ kind: 'anillo', path: `assets/joyas/anillos/${mm}-${n}.jpg` }));
+  const pool = rel === 'familia' ? cadenas : [anillos[0], cadenas[0], anillos[1], cadenas[1], anillos[2]];
+  let h = 2166136261; // FNV-1a
+  for (const ch of String(seed)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return pool[(h >>> 0) % pool.length];
 }
 
 /** Dibujo de la piedra (talla brillante vista desde arriba). size: '420px' o '60mm'. */

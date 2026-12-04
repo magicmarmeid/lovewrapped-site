@@ -209,8 +209,9 @@ function slides({ animate }) {
 function stoneNow() {
   const st = pickStone({ rel: state.rel, dates: state.dates || {}, firstDate: state.stats?.firstMessage?.date });
   if (!st) return null;
-  // Foto real de MAVA: cadena o anillo según la relación.
-  const j = jewelFor(state.rel, st.month);
+  // Foto real de MAVA: cadena o anillo (familia: siempre cadena; los demás varían por chat).
+  const seed = (state.stats?.participants || []).join('|');
+  const j = jewelFor(state.rel, st.month, seed);
   return { ...st, kind: j.kind, photo: new URL(`../../${j.path}`, import.meta.url).href };
 }
 

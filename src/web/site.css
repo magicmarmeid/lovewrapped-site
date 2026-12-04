@@ -70,7 +70,7 @@ h1,h2,h3{font-weight:400}
 .privacy-card h2{margin:8px 0 10px;font-size:1.7rem}
 .privacy-card p{line-height:1.55}
 .export{max-width:420px;margin:0 auto 26px;text-align:left;background:rgba(64,64,127,.06);border-radius:16px;padding:14px 18px}
-.export summary{font-weight:600;cursor:pointer;color:var(--indigo)}
+.export h3{font-weight:600;font-size:1rem;margin:0;color:var(--indigo)}
 .export p{margin-top:10px;font-size:.92rem;line-height:1.5}
 
 .panel{max-width:460px;margin:0 auto;padding:36px 22px 40px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}

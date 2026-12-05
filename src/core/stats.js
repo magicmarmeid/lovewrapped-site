@@ -12,8 +12,8 @@ import {
   DRY_REPLIES,
   AFFECTION_EMOJI,
   PLACES,
-} from './lexicon.js';
-import { COMMON_ES, COMMON_EN, PROPER_NAMES } from './data/common-words.js';
+} from './lexicon.js?v=1796434867';
+import { COMMON_ES, COMMON_EN, PROPER_NAMES } from './data/common-words.js?v=1796434867';
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;

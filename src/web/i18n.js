@@ -1,5 +1,5 @@
 // Textos de la página (landing + app), español e inglés.
-import { PRICE } from './config.js';
+import { PRICE } from './config.js?v=1796434867';
 
 const cop = (n) => `$${Number(n).toLocaleString('es-CO')} COP`;
 

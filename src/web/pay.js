@@ -3,7 +3,7 @@
 // llega al navegador). Luego se muestra el botón de Bold.
 // Al servidor solo viajan: correo, código, idioma. Nunca el chat.
 
-import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_PAYMENTS, PRICE } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_PAYMENTS, PRICE } from './config.js?v=1796434867';
 
 const BOLD_LIBRARY = 'https://checkout.bold.co/library/boldPaymentButton.js';
 

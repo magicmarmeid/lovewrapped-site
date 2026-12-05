@@ -1,6 +1,6 @@
 // Páginas legales (privacidad y términos): datos del responsable en UN solo lugar,
 // el precio desde la configuración y el cambio de idioma.
-import { PRICE } from './config.js';
+import { PRICE } from './config.js?v=1796434867';
 
 // ⚠️ COMPLETAR antes de publicar. Mientras falte algo, se ve resaltado en la página.
 export const OWNER = {

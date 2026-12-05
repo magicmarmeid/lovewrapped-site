@@ -4,8 +4,8 @@
 //   print=true  -> versión imprenta: 3 mm de sangrado por lado (206 x 206 mm),
 //                  fondos hasta el borde de corte y textos dentro de la zona segura.
 
-import { baseCSS, star, starField, esc, withEmoji, PALETTE } from './theme.js';
-import { copy, formatters, shortNames } from './copy.js';
+import { baseCSS, star, starField, esc, withEmoji, PALETTE } from './theme.js?v=1796434867';
+import { copy, formatters, shortNames } from './copy.js?v=1796434867';
 
 export const TRIM_MM = 200;
 export const BLEED_MM = 3;

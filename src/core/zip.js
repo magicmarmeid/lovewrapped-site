@@ -6,9 +6,9 @@
 // así que nunca se carga el archivo entero. Solo se lee el índice del zip,
 // el texto del chat y unos pocos bytes de cada nota de voz (para su duración).
 
-import { ChatError } from './errors.js';
-import { mediaKind } from './lexicon.js';
-import { audioDuration, AUDIO_HEAD_BYTES, AUDIO_TAIL_BYTES, AUDIO_RETRY_BYTES } from './audio.js';
+import { ChatError } from './errors.js?v=1796434867';
+import { mediaKind } from './lexicon.js?v=1796434867';
+import { audioDuration, AUDIO_HEAD_BYTES, AUDIO_TAIL_BYTES, AUDIO_RETRY_BYTES } from './audio.js?v=1796434867';
 
 const SIG_EOCD = 0x06054b50;
 const SIG_EOCD64_LOC = 0x07064b50;

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Panel de ventas · Love Wrapped by MAVA</title>
 <meta name="theme-color" content="#1C1C45">
-<link rel="stylesheet" href="src/web/site.css">
+<link rel="stylesheet" href="src/web/site.css?v=1796434867">
 <style>
   .admin{max-width:900px;margin:0 auto;padding:28px 18px 64px;color:var(--ink)}
   .admin h1{font-family:var(--serif);font-size:2rem;margin:4px 0 18px}
@@ -146,7 +146,7 @@
 </main>
 
 <script type="module">
-  import { SUPABASE_URL, SUPABASE_ANON_KEY } from './src/web/config.js';
+  import { SUPABASE_URL, SUPABASE_ANON_KEY } from './src/web/config.js?v=1796434867';
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

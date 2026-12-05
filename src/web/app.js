@@ -1,15 +1,15 @@
 // La página: landing → subir chat → ajustes → historias (vista previa) → pago → descargas.
 // El chat se lee aquí, en el navegador. Al servidor solo van correo, código e idioma.
 
-import { analyzeFile } from '../core/index.js';
-import { renderSlides } from '../render/slides.js';
-import { pickStone, jewelFor } from '../render/stones.js';
-import { renderBook, TRIM_MM, BLEED_MM } from '../render/book.js';
-import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls } from './photos.js';
-import { shortNames, formatters, copy } from '../render/copy.js';
-import { UI } from './i18n.js';
-import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js';
-import { createOrder, confirmOrder, checkCode, mountBoldButton, pickPhrases, recoverOrder } from './pay.js';
+import { analyzeFile } from '../core/index.js?v=1796434867';
+import { renderSlides } from '../render/slides.js?v=1796434867';
+import { pickStone, jewelFor } from '../render/stones.js?v=1796434867';
+import { renderBook, TRIM_MM, BLEED_MM } from '../render/book.js?v=1796434867';
+import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls } from './photos.js?v=1796434867';
+import { shortNames, formatters, copy } from '../render/copy.js?v=1796434867';
+import { UI } from './i18n.js?v=1796434867';
+import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js?v=1796434867';
+import { createOrder, confirmOrder, checkCode, mountBoldButton, pickPhrases, recoverOrder } from './pay.js?v=1796434867';
 
 const $ = (s) => document.querySelector(s);
 const FONT_BASE = new URL('../../assets/fonts', import.meta.url).href;
@@ -655,7 +655,7 @@ function canShareFiles(files) {
 }
 
 async function buildStories(onStep) {
-  const { slideToPng } = await import('./raster.js');
+  const { slideToPng } = await import('./raster.js?v=1796434867');
   const list = slides({ animate: false });
   const files = [];
   for (let i = 0; i < list.length; i++) {
@@ -667,7 +667,7 @@ async function buildStories(onStep) {
 }
 
 async function buildBook(print, onStep) {
-  const [{ bookToJpegs }, { jpegsToPdf }] = await Promise.all([import('./raster.js'), import('./pdf.js')]);
+  const [{ bookToJpegs }, { jpegsToPdf }] = await Promise.all([import('./raster.js?v=1796434867'), import('./pdf.js?v=1796434867')]);
   const photos = await toDataUrls(await loadPhotos()).catch(() => []);
   const html = renderBook(statsForRender(), { lang: state.lang, relationship: state.rel, fontBase: FONT_BASE, names: state.names, print, photos });
   const pageMm = TRIM_MM + (print ? BLEED_MM * 2 : 0);
@@ -743,7 +743,7 @@ async function prepareAndSave(kind) {
       showReady(); // celular: un toque para las historias y otro para el PDF
     } else if (files.length > 1) {
       // Computador: un solo .zip con todo.
-      const { makeZip } = await import('./zipwrite.js');
+      const { makeZip } = await import('./zipwrite.js?v=1796434867');
       download(await makeZip(files), `${fileBase()}.zip`);
       $('#dlStatus').textContent = t().savedZip;
     } else {

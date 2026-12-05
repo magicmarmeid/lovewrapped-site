@@ -106,6 +106,11 @@ const T = {
     drama: 'Nivel de drama',
     dramaNote: (score) => (score <= 3 ? 'Paz y amor' : score <= 6 ? 'Un poquito de picante' : 'Telenovela de las 9'),
     sorryNote: (name) => `${name} pide perdón primero`,
+    sorryKicker: 'Las paces',
+    sorryTitle: '¿Quién pidió más perdón?',
+    sorryTimes: (n) => `pidió perdón ${n} veces`,
+    sorryTie: 'Empate',
+    sorryNote2: (rel) => (rel === 'pareja' ? 'Y aun así, siempre vuelven a escogerse 💛' : 'Y aun así, siempre hacen las paces 💛'),
     merry: (rel) => ({ pareja: 'Feliz Navidad, mi amor', familia: 'Feliz Navidad', amistad: 'Feliz Navidad, amiga', grupo: 'Feliz Navidad, chicas' })[rel],
     // Libro
     bookTitle: 'El libro de nuestra historia',
@@ -216,6 +221,11 @@ const T = {
     drama: 'Drama level',
     dramaNote: (score) => (score <= 3 ? 'Peace and love' : score <= 6 ? 'A little spicy' : 'Prime-time soap opera'),
     sorryNote: (name) => `${name} apologizes first`,
+    sorryKicker: 'Making up',
+    sorryTitle: 'Who said sorry the most?',
+    sorryTimes: (n) => `said sorry ${n} times`,
+    sorryTie: 'It’s a tie',
+    sorryNote2: (rel) => (rel === 'pareja' ? 'And still, you always choose each other again 💛' : 'And still, you always make up 💛'),
     merry: (rel) => ({ pareja: 'Merry Christmas, my love', familia: 'Merry Christmas', amistad: 'Merry Christmas, bestie', grupo: 'Merry Christmas, girls' })[rel],
     bookTitle: 'The book of our story',
     bookIntro: (total, span, first) =>

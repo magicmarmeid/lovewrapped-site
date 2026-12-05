@@ -1,10 +1,10 @@
-// Las historias verticales (hasta 18) 9:16 (1080 x 1920) para historias de Instagram.
+// Las historias verticales (hasta 19) 9:16 (1080 x 1920) para historias de Instagram.
 // Cada slide es un documento HTML independiente; luego se convierte a PNG.
 // Zona segura: Instagram tapa ~220 px arriba y ~260 px abajo.
 
-import { baseCSS, star, starField, esc, withEmoji, PALETTE } from './theme.js?v=1796434867';
-import { copy, formatters, shortNames } from './copy.js?v=1796434867';
-import { gemSvg } from './stones.js?v=1796434867';
+import { baseCSS, star, starField, esc, withEmoji, PALETTE } from './theme.js?v=1796482368';
+import { copy, formatters, shortNames } from './copy.js?v=1796482368';
+import { gemSvg } from './stones.js?v=1796482368';
 
 const W = 1080;
 const H = 1920;
@@ -510,6 +510,33 @@ export function renderSlides(stats, opts = {}) {
       </div>
     `, { ...ctx, seed: 66 }),
   });
+
+  // ¿Quién pidió más perdón? (versión juguetona de las peleas; solo si hay suficientes)
+  const ap = stats.apologies;
+  if (ap && ap.total >= 3) {
+    const per = ap.perPerson || {};
+    const winner = !ap.tie && ap.top;
+    const row = people
+      .slice()
+      .sort((a, b) => (per[b] || 0) - (per[a] || 0))
+      .slice(0, 4)
+      .map((p) => `<div><div class="num" style="font-size:120px;color:var(--indigo);line-height:1">${f.num(per[p] || 0)}</div><div class="sans" style="font-size:30px;letter-spacing:.06em;margin-top:12px">${n(p)}</div></div>`)
+      .join('');
+    slides.push({
+      id: 'perdon',
+      html: page('dawn', `
+        <div class="kicker">${esc(t.sorryKicker)}</div>
+        <div class="serif it" style="font-size:96px;font-weight:500;margin-top:70px;line-height:1.1;color:var(--ink)">${esc(t.sorryTitle)}</div>
+        ${winner
+          ? `<div class="script" style="font-size:170px;color:var(--indigo);margin-top:60px;line-height:1">${n(winner)}</div>
+             <div class="sans" style="font-size:32px;letter-spacing:.08em;margin-top:30px;color:var(--ink)">${esc(t.sorryTimes(f.num(per[winner] || 0)))}</div>`
+          : `<div class="script" style="font-size:120px;color:var(--indigo);margin-top:60px;line-height:1.1">${esc(t.sorryTie)}</div>`}
+        <div style="display:flex;justify-content:center;gap:110px;margin-top:100px;color:var(--ink)">${row}</div>
+        <div class="rule" style="margin:90px auto 50px"></div>
+        <div class="serif it" style="font-size:54px;color:var(--ink)">${withEmoji(t.sorryNote2(rel))}</div>
+      `, { ...ctx, seed: 88 }),
+    });
+  }
 
   // 15. Cierre: Feliz Navidad.
   slides.push({

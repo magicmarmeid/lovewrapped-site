@@ -1,5 +1,5 @@
 // Textos de la página (landing + app), español e inglés.
-import { PRICE } from './config.js?v=1796434867';
+import { PRICE } from './config.js?v=1796482368';
 
 const cop = (n) => `$${Number(n).toLocaleString('es-CO')} COP`;
 
@@ -25,6 +25,9 @@ export const UI = {
     heroSub:
       'Convierte su chat de WhatsApp en historias para Instagram y un libro de su historia.',
     cta: 'Crear mi Love Wrapped',
+    exampleNote: 'Así se ve (ejemplo con un chat inventado)',
+    giftLine: 'Hazlo con su chat, descárgalo y sorprende a tu persona favorita: mándale las historias, imprime el libro o muéstraselo en Nochebuena 🎁',
+    freeNote: 'Mira 4 historias gratis antes de decidir',
     price: `${cop(PRICE.cop)} · unos US$${PRICE.usd.toFixed(2).replace('.', ',')}`,
     howTitle: 'Así funciona',
     how: [
@@ -32,9 +35,17 @@ export const UI = {
       ['Súbelo aquí', 'Tu celular arma su historia en segundos, sin enviar el chat a nadie. Mira gratis las primeras historias.'],
       ['Recibe tu regalo', 'Desbloquea todas las historias y el libro en PDF.'],
     ],
+    saysTitle: 'Lo que nos dicen',
+    // Comentarios reales de quienes lo probaron (solo el primer nombre).
+    says: [
+      ['¡Qué idea tan ESPECTACULAR! Me encantó, es hermosa. No, no, es que wow.', 'Angie'],
+      ['Eso está demasiado top. Siento que sería una bomba… está increíble.', 'Natalia'],
+      ['Está súper cool, me parece una gran idea.', 'María del Mar'],
+      ['JAJAJA ay, qué cool.', 'Santi, al ver su racha'],
+    ],
     getTitle: 'Lo que recibes',
     get: [
-      ['Historias para Instagram', 'Hasta 18 historias con sus números: los “te amo”, quién escribe más, su hora, su racha, sus fotos, sus notas de voz, sus risas.'],
+      ['Historias para Instagram', 'Hasta 19 historias con sus números: los “te amo”, quién escribe más, quién pide más perdón, su hora, su racha, sus fotos, sus notas de voz, sus risas.'],
       ['El libro de su historia', 'PDF para ver en pantalla o mandar a imprimir como fotolibro de 20 × 20 cm, con sus fotos si quieren.'],
     ],
     exportTitle: '¿Cómo exporto el chat?',
@@ -159,6 +170,9 @@ export const UI = {
     tmNote: 'WhatsApp is a trademark of Meta. Love Wrapped is not affiliated with WhatsApp or Meta.',
     heroSub: 'Turn your WhatsApp chat into Instagram stories and a book of your story.',
     cta: 'Create my Love Wrapped',
+    exampleNote: 'This is how it looks (example with a made-up chat)',
+    giftLine: 'Make it from your chat, download it and surprise your favorite person: send them the stories, print the book or show it to them on Christmas Eve 🎁',
+    freeNote: 'See 4 stories free before you decide',
     price: `about US$${PRICE.usd.toFixed(2)} · charged as ${cop(PRICE.cop)}`,
     howTitle: 'How it works',
     how: [
@@ -166,9 +180,16 @@ export const UI = {
       ['Upload it here', 'Your phone builds your story in seconds, without sending the chat to anyone. See the first stories for free.'],
       ['Get your gift', 'Unlock every story and the PDF book.'],
     ],
+    saysTitle: 'What people tell us',
+    says: [
+      ['What a SPECTACULAR idea! I loved it, it’s beautiful. No, really, wow.', 'Angie'],
+      ['This is way too good. I feel it’s going to be a hit… it’s amazing.', 'Natalia'],
+      ['It’s super cool, I think it’s a great idea.', 'María del Mar'],
+      ['HAHAHA oh, how cool.', 'Santi, seeing his streak'],
+    ],
     getTitle: 'What you get',
     get: [
-      ['Instagram stories', 'Up to 18 stories with your numbers: the “I love you”s, who texts more, your hour, your streak, your photos, your voice notes, your laughs.'],
+      ['Instagram stories', 'Up to 19 stories with your numbers: the “I love you”s, who texts more, who says sorry the most, your hour, your streak, your photos, your voice notes, your laughs.'],
       ['The book of your story', 'A PDF to read on screen or print as an 8 × 8 in photo book, with your photos if you like.'],
     ],
     exportTitle: 'How do I export the chat?',

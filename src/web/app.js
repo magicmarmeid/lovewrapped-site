@@ -1,15 +1,15 @@
 // La página: landing → subir chat → ajustes → historias (vista previa) → pago → descargas.
 // El chat se lee aquí, en el navegador. Al servidor solo van correo, código e idioma.
 
-import { analyzeFile } from '../core/index.js?v=1796434867';
-import { renderSlides } from '../render/slides.js?v=1796434867';
-import { pickStone, jewelFor } from '../render/stones.js?v=1796434867';
-import { renderBook, TRIM_MM, BLEED_MM } from '../render/book.js?v=1796434867';
-import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls } from './photos.js?v=1796434867';
-import { shortNames, formatters, copy } from '../render/copy.js?v=1796434867';
-import { UI } from './i18n.js?v=1796434867';
-import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js?v=1796434867';
-import { createOrder, confirmOrder, checkCode, mountBoldButton, pickPhrases, recoverOrder } from './pay.js?v=1796434867';
+import { analyzeFile } from '../core/index.js?v=1796482368';
+import { renderSlides } from '../render/slides.js?v=1796482368';
+import { pickStone, jewelFor } from '../render/stones.js?v=1796482368';
+import { renderBook, TRIM_MM, BLEED_MM } from '../render/book.js?v=1796482368';
+import { MAX_PHOTOS, addPhotos, clearPhotos, loadPhotos, removePhoto, toDataUrls } from './photos.js?v=1796482368';
+import { shortNames, formatters, copy } from '../render/copy.js?v=1796482368';
+import { UI } from './i18n.js?v=1796482368';
+import { FREE_SLIDES, PRICE, DEMO_PAYMENTS } from './config.js?v=1796482368';
+import { createOrder, confirmOrder, checkCode, mountBoldButton, pickPhrases, recoverOrder } from './pay.js?v=1796482368';
 
 const $ = (s) => document.querySelector(s);
 const FONT_BASE = new URL('../../assets/fonts', import.meta.url).href;
@@ -43,8 +43,8 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-th]')) el.innerHTML = t()[el.dataset.th] || '';
   $('#lang').textContent = t().langName;
   if (photosShown) showPhotos();
-  $('#how').innerHTML = t().how.map(([a, b]) => `<li><b>${a}</b><span class="muted">${b}</span></li>`).join('');
   $('#get').innerHTML = t().get.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
+  $('#says').innerHTML = t().says.map(([q, who]) => `<li><p>“${q}”</p><span>${who}</span></li>`).join('');
   if (state.stats) {
     buildSetup();
     if ($('#story').classList.contains('on')) showStory(state.index);
@@ -655,7 +655,7 @@ function canShareFiles(files) {
 }
 
 async function buildStories(onStep) {
-  const { slideToPng } = await import('./raster.js?v=1796434867');
+  const { slideToPng } = await import('./raster.js?v=1796482368');
   const list = slides({ animate: false });
   const files = [];
   for (let i = 0; i < list.length; i++) {
@@ -667,7 +667,7 @@ async function buildStories(onStep) {
 }
 
 async function buildBook(print, onStep) {
-  const [{ bookToJpegs }, { jpegsToPdf }] = await Promise.all([import('./raster.js?v=1796434867'), import('./pdf.js?v=1796434867')]);
+  const [{ bookToJpegs }, { jpegsToPdf }] = await Promise.all([import('./raster.js?v=1796482368'), import('./pdf.js?v=1796482368')]);
   const photos = await toDataUrls(await loadPhotos()).catch(() => []);
   const html = renderBook(statsForRender(), { lang: state.lang, relationship: state.rel, fontBase: FONT_BASE, names: state.names, print, photos });
   const pageMm = TRIM_MM + (print ? BLEED_MM * 2 : 0);
@@ -743,7 +743,7 @@ async function prepareAndSave(kind) {
       showReady(); // celular: un toque para las historias y otro para el PDF
     } else if (files.length > 1) {
       // Computador: un solo .zip con todo.
-      const { makeZip } = await import('./zipwrite.js?v=1796434867');
+      const { makeZip } = await import('./zipwrite.js?v=1796482368');
       download(await makeZip(files), `${fileBase()}.zip`);
       $('#dlStatus').textContent = t().savedZip;
     } else {

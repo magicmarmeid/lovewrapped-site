@@ -124,6 +124,10 @@ async function handleFile(file) {
     showStory(0);
     return;
   }
+  // Otro chat: las fotos de antes no son de esta historia.
+  clearPhotos();
+  photosShown = false;
+  $('#thumbs').innerHTML = '';
   state.rel = r.stats.participants.length > 2 ? 'grupo' : 'pareja';
   state.names = {};
   state.jokes = null;
@@ -575,38 +579,64 @@ async function showPhotos(msg = '') {
   $('#thumbs').querySelectorAll('.thumb').forEach(wireThumb);
   photoControls(photos.length, msg);
 }
-// iPhone con iOS 17 o más lee fotos HEIC: pedirlas así evita que el iPhone
-// las convierta a JPG una por una antes de entregarlas (el "Preparando…").
-{
-  const m = /OS (\d+)_\d+(?:_\d+)? like Mac OS X/.exec(navigator.userAgent || '');
-  if (m && +m[1] >= 17) $('#photoInput').accept = 'image/*,image/heic,image/heif';
-}
 $('#photoInput').onchange = async (e) => {
   const files = [...e.target.files];
   e.target.value = '';
   if (!files.length) return;
-  $('#photosStatus').innerHTML = `<span class="spinner"></span>${t().photosWorking}`;
+  const st = $('#photosStatus');
   $('#photoInput').disabled = true;
-  const before = (await loadPhotos()).length;
-  // Cada foto aparece apenas está lista (solo se agrega la nueva, no se redibujan todas).
-  const r = await addPhotos(files, before, (photo, done, total) => {
-    if (photo) {
-      const url = URL.createObjectURL(photo.thumb || photo.blob);
-      photoUrls.push(url);
-      const holder = document.createElement('div');
-      holder.innerHTML = thumbHtml(photo, url);
-      const el = holder.firstElementChild;
-      wireThumb(el);
-      // En orden de selección aunque se procesen de a 2.
-      const after = [...$('#thumbs').children].find((x) => +x.dataset.at > photo.at);
-      $('#thumbs').insertBefore(el, after || null);
-    }
-    if (done < total) $('#photosStatus').innerHTML = `<span class="spinner"></span>${t().photosProgress(done + 1, total)}`;
-  });
-  const notes = [];
-  if (r.skipped) notes.push(t().photosSkipped(r.skipped));
-  if (r.full) notes.push(t().photosFull(MAX_PHOTOS));
-  photoControls($('#thumbs').children.length, notes.join(' '));
+  // Avance visible desde el primer momento; si una foto tarda, se dice en qué paso va
+  // (así, si algo se traba en un celular, se sabe dónde).
+  let done = 0;
+  let total = files.length;
+  let stage = '';
+  let since = Date.now();
+  const paint = () => {
+    const slow = Date.now() - since > 8000 && stage ? ` (${t().photosStage[stage] || stage})` : '';
+    st.className = 'status';
+    st.innerHTML = `<span class="spinner"></span>${t().photosProgress(Math.min(done + 1, total), total)}${slow}`;
+  };
+  paint();
+  const tick = setInterval(paint, 1000);
+  try {
+    const before = (await loadPhotos()).length;
+    // Cada foto aparece apenas está lista (solo se agrega la nueva, no se redibujan todas).
+    const r = await addPhotos(
+      files,
+      before,
+      (photo, n, tot) => {
+        done = n;
+        total = tot;
+        since = Date.now();
+        stage = '';
+        if (photo) {
+          const url = URL.createObjectURL(photo.thumb || photo.blob);
+          photoUrls.push(url);
+          const holder = document.createElement('div');
+          holder.innerHTML = thumbHtml(photo, url);
+          const el = holder.firstElementChild;
+          wireThumb(el);
+          // En orden de selección aunque se procesen de a 2.
+          const after = [...$('#thumbs').children].find((x) => +x.dataset.at > photo.at);
+          $('#thumbs').insertBefore(el, after || null);
+        }
+        if (n < tot) paint();
+      },
+      (_, stg) => {
+        if (stg !== stage) since = Date.now();
+        stage = stg;
+      },
+    );
+    clearInterval(tick);
+    const notes = [];
+    if (r.skipped) notes.push(t().photosSkipped(r.skipped));
+    if (r.full) notes.push(t().photosFull(MAX_PHOTOS));
+    photoControls($('#thumbs').children.length, notes.join(' '));
+  } catch (err) {
+    clearInterval(tick);
+    console.error(err);
+    await showPhotos(t().genericError);
+  }
 };
 
 
